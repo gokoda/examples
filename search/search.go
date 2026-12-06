@@ -1,0 +1,36 @@
+// Package search is the search service: it consumes payroll's events from
+// Pulsar, looks pay runs up over gRPC, indexes payslips in Elasticsearch
+// and serves searches over HTTP.
+package search
+
+import (
+	"github.com/gokoda/core/gokoda"
+	"github.com/gokoda/plug/es"
+	grpcclient "github.com/gokoda/plug/grpc-client"
+	httpserver "github.com/gokoda/plug/http-server"
+	"github.com/gokoda/plug/pulsar"
+	"github.com/gokoda/plug/telemetry"
+
+	payrollv1 "github.com/gokoda/examples/gen/payroll/v1"
+	"github.com/gokoda/examples/payroll/events"
+	"github.com/gokoda/examples/search/api/eventapi"
+	"github.com/gokoda/examples/search/api/webapi"
+	"github.com/gokoda/examples/search/app"
+	"github.com/gokoda/examples/search/infrastructure/esindex"
+)
+
+// Service assembles the search service: ES_*, PULSAR_URL,
+// PAYROLL_GRPC_TARGET and HTTP_SERVER_ADDR configure it.
+func Service() *gokoda.Service {
+	return gokoda.New("search").
+		Bind(func(b *gokoda.Binder) {
+			gokoda.Bind[app.Index](b, &esindex.Payslips{})
+		}).
+		Modules(
+			telemetry.Module(),
+			es.Module(),
+			grpcclient.Module("PAYROLL", payrollv1.NewPayrollServiceClient),
+			pulsar.Module(pulsar.WithEventConsumer(pulsar.ConsumerConfig{Topic: events.Topic, Subscription: "search"}, &eventapi.Handlers{})),
+			httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
+		)
+}
