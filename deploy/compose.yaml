@@ -13,14 +13,14 @@ services:
     build: { context: .., args: { SERVICE: payroll } }
     ports: ["28080:8080", "29090:9090"]
     environment:
-      PAYROLL_PG_URL: postgres://payroll:payroll@postgres:5432/payroll?sslmode=disable
-      PAYROLL_REDIS_ADDRS: redis:6379
-      PAYROLL_REDIS_KEY_PREFIX: "payroll:"
-      PAYROLL_PULSAR_URL: pulsar://pulsar:6650
-      PAYROLL_BANK_BASE_URL: http://bank:8080
+      POSTGRES_URL: postgres://payroll:payroll@postgres:5432/payroll?sslmode=disable
+      REDIS_ADDRS: redis:6379
+      REDIS_KEY_PREFIX: "payroll:"
+      PULSAR_URL: pulsar://pulsar:6650
+      BANK_HTTP_BASE_URL: http://bank:8080
       PAYROLL_PAYOUT_EVERY: 10s
-      PAYROLL_OTEL_ENDPOINT: jaeger:4317
-      PAYROLL_OTEL_INSECURE: "true"
+      OTEL_ENDPOINT: jaeger:4317
+      OTEL_INSECURE: "true"
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_started }
@@ -32,11 +32,11 @@ services:
     build: { context: .., args: { SERVICE: search } }
     ports: ["28081:8080"]
     environment:
-      SEARCH_ES_ADDRESSES: http://elasticsearch:9200
-      SEARCH_PULSAR_URL: pulsar://pulsar:6650
-      SEARCH_PAYROLL_TARGET: payroll:9090
-      SEARCH_OTEL_ENDPOINT: jaeger:4317
-      SEARCH_OTEL_INSECURE: "true"
+      ES_ADDRESSES: http://elasticsearch:9200
+      PULSAR_URL: pulsar://pulsar:6650
+      PAYROLL_GRPC_TARGET: payroll:9090
+      OTEL_ENDPOINT: jaeger:4317
+      OTEL_INSECURE: "true"
     depends_on:
       elasticsearch: { condition: service_healthy }
       pulsar: { condition: service_healthy }
@@ -47,10 +47,10 @@ services:
     build: { context: .., args: { SERVICE: bank } }
     ports: ["28082:8080"]
     environment:
-      BANK_REDIS_ADDRS: redis:6379
-      BANK_REDIS_KEY_PREFIX: "bank:"
-      BANK_OTEL_ENDPOINT: jaeger:4317
-      BANK_OTEL_INSECURE: "true"
+      REDIS_ADDRS: redis:6379
+      REDIS_KEY_PREFIX: "bank:"
+      OTEL_ENDPOINT: jaeger:4317
+      OTEL_INSECURE: "true"
     depends_on:
       redis: { condition: service_started }
 

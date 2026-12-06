@@ -27,19 +27,58 @@ curl -s 'localhost:28081/payslips?q=ada'                                        
 
 Traces for every request, query, cache call, event and search land in Jaeger at http://localhost:16686.
 
+## How a service is put together
+
+Each service follows the same layout, so its code is only domain, use cases and handlers:
+
+```
+payroll/
+  domain/          aggregates with private state, their events and ports (Repository, Bank)
+  app/             use cases (services) and the views the APIs return
+  infrastructure/  adapters for the ports, migrations and the module list
+  api/             webapi (HTTP controllers) and grpcapi (gRPC services)
+  payroll.go       Service(): gokoda.New("payroll").Bind(...).Modules(...)
+cmd/payroll/       main: payroll.Service().Start()
+```
+
+```go
+gokoda.New("payroll").
+	Bind(app.Bind, infrastructure.Bind).
+	Modules(telemetry.Module(), pg.Module(pg.WithMigrations(migrations.FS)),
+		porm.Module(porm.WithRepo[employee.Employee](), porm.WithRepo[payrun.PayRun](), porm.WithRelay()),
+		redis.Module(), pulsar.Module(pulsar.WithPublisher(events.Topic)), httpclient.Module("BANK", bank.New),
+		httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
+		grpcserver.Module(grpcserver.WithServices(&grpcapi.PayrollService{})))
+```
+
+Modules read fixed environment variables (`POSTGRES_URL`, `REDIS_ADDRS`, `PULSAR_URL`, `ES_ADDRESSES`, `HTTP_SERVER_ADDR`, `GRPC_SERVER_ADDR`, `BANK_HTTP_BASE_URL`, `PAYROLL_GRPC_TARGET`, `OTEL_ENDPOINT`, `LOG_LEVEL`…). Controllers, gRPC services and event handlers declare what they use as fields; use cases are built automatically and their ports are filled from the bindings:
+
+```go
+type Controller struct {
+	PayRuns *services.PayRunService // built and injected
+}
+
+type PayRunService struct {
+	PayRuns  payrun.Repository // bound to repositories.PayRuns, which embeds the injected *porm.Repo
+	Cache    redis.Store
+	Settings *app.Settings
+}
+```
+
+Aggregates keep their state private (`ddd.Root` brings id, version and create, update and delete times); porm maps the private fields to columns with no conversion code.
+
 ## What each package does here
 
 | Package | Where |
 | --- | --- |
-| `core/app`, `core/config`, `core/log` | every `New` and `Main`: settings from `PAYROLL_*`, `SEARCH_*`, `BANK_*`; components started in order and stopped in reverse |
+| `core/gokoda`, `core/di` | every `Service()`: modules, bindings and field injection; components start in dependency order |
 | `core/ddd`, `core/money`, `ids` | [`payroll/domain`](payroll/domain): `Employee` and `PayRun` aggregates with exact money, rules and recorded events |
 | `core/errs` | everywhere: kinds become HTTP statuses and gRPC codes and back |
 | `core/event` | [`payroll/events`](payroll/events) is the contract; search routes it with `event.Handle` |
 | `core/schedule` | payroll's payout job, one replica at a time through a Postgres lock |
-| `core/di` | [`search`](search/search.go) is wired with the container; payroll and bank by hand, for comparison |
-| `porm`, `plug/pg` | payroll's repositories, transactions, optimistic locking, keyset paging, migrations and the outbox relay |
+| `porm`, `plug/pg` | payroll's repositories, optimistic locking, keyset paging, migrations and the outbox relay |
 | `plug/http-server` | the payroll, search and bank APIs |
-| `plug/http-client` | payroll's [bank client](payroll/bankclient), retried safely with an Idempotency-Key |
+| `plug/http-client` | payroll's [bank adapter](payroll/infrastructure/bank), retried safely with an Idempotency-Key |
 | `plug/grpc-server`, `plug/grpc-client` | payroll serves [`payroll.v1`](proto/payroll/v1/payroll.proto); search calls it |
 | `plug/pulsar` | the outbox relay publishes to Pulsar; search consumes with retries and a dead-letter topic |
 | `plug/redis` | cached pay runs, idempotent `POST /payruns`, idempotent bank transfers |
@@ -49,10 +88,11 @@ Traces for every request, query, cache call, event and search land in Jaeger at 
 ## Tests
 
 ```sh
-go test ./...    # no Docker: memdb, memredis and in-process servers
+go test ./...                     # no Docker: memdb, memredis and in-process servers
+go test -tags integration ./e2e   # all three services against real Postgres, Redis, Pulsar and Elasticsearch
 ```
 
-The unit tests run the use cases, HTTP and gRPC APIs on the in-memory fakes.
+The unit tests run the use cases and APIs on the in-memory fakes and check that each service's wiring resolves. The end-to-end test starts the infrastructure with testcontainers, runs the three services in-process and takes a pay run from hire to search.
 
 ## Regenerating the gRPC code
 
