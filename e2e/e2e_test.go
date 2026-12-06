@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"sync"
@@ -54,7 +55,10 @@ func startInfra(t *testing.T) (pg, rdb, broker, elastic string) {
 		}, "6650/tcp", "pulsar://", &broker},
 		{testcontainers.ContainerRequest{
 			Image: "docker.elastic.co/elasticsearch/elasticsearch:8.12.2", ExposedPorts: []string{"9200/tcp"},
-			Env:        map[string]string{"discovery.type": "single-node", "xpack.security.enabled": "false", "ES_JAVA_OPTS": "-Xms512m -Xmx512m"},
+			// CI disks are often past Elasticsearch's disk watermarks, which
+			// leaves new indexes unallocated (red) unless the check is off.
+			Env: map[string]string{"discovery.type": "single-node", "xpack.security.enabled": "false", "ES_JAVA_OPTS": "-Xms512m -Xmx512m",
+				"cluster.routing.allocation.disk.threshold_enabled": "false"},
 			WaitingFor: wait.ForHTTP("/_cluster/health?wait_for_status=yellow").WithPort("9200/tcp").WithStartupTimeout(3 * time.Minute),
 		}, "9200/tcp", "http://", &elastic},
 	}
@@ -135,7 +139,10 @@ func TestPayRunFromHireToSearch(t *testing.T) {
 	t.Cleanup(func() { cancel(); running.Wait() }) // cancel first, so a failure can't hang the test
 
 	payrollURL, searchURL := "http://"+payrollHTTP, "http://"+searchHTTP
-	eventually(t, 2*time.Minute, func() bool { return status(payrollURL+"/readyz") == 200 && status(searchURL+"/readyz") == 200 })
+	ready := func() bool { return status(payrollURL+"/readyz") == 200 && status(searchURL+"/readyz") == 200 }
+	if !within(2*time.Minute, ready) {
+		t.Fatalf("not ready:\npayroll %s\nsearch %s", body(payrollURL+"/readyz"), body(searchURL+"/readyz"))
+	}
 
 	post(t, payrollURL+"/employees", `{"name":"Ada Lovelace","email":"ada@example.com","salary":"2500.00","currency":"SLE","bank_account":"ACC-1"}`, 201, nil)
 	post(t, payrollURL+"/employees", `{"name":"Bo Kamara","email":"bo@example.com","salary":"1000.00","currency":"SLE","bank_account":"ACC-2"}`, 201, nil)
@@ -180,13 +187,30 @@ func TestPayRunFromHireToSearch(t *testing.T) {
 	}
 }
 
-func eventually(t *testing.T, within time.Duration, ok func() bool) {
+func eventually(t *testing.T, d time.Duration, ok func() bool) {
 	t.Helper()
-	for deadline := time.Now().Add(within); !ok(); time.Sleep(250 * time.Millisecond) {
+	if !within(d, ok) {
+		t.Fatalf("condition not met within %s", d)
+	}
+}
+
+func within(d time.Duration, ok func() bool) bool {
+	for deadline := time.Now().Add(d); !ok(); time.Sleep(250 * time.Millisecond) {
 		if time.Now().After(deadline) {
-			t.Fatalf("condition not met within %s", within)
+			return false
 		}
 	}
+	return true
+}
+
+func body(url string) string {
+	res, err := http.Get(url)
+	if err != nil {
+		return err.Error()
+	}
+	defer res.Body.Close()
+	b, _ := io.ReadAll(res.Body)
+	return string(b)
 }
 
 func status(url string) int {
