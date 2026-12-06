@@ -46,6 +46,8 @@ github.com/gokoda/core v0.0.0-20261206132352-990e94a360d1 h1:9QQ9D6kwj1FiWz+IgxG
 github.com/gokoda/core v0.0.0-20261206132352-990e94a360d1/go.mod h1:ZsZZylG+RdF1m8miFPloyXQHvmoNHWbyTBzua/+NVtE=
 github.com/gokoda/ids v0.0.0-20261206124321-e66aeb02a279 h1:wkGzJo3SFyJ25PtKTpZUzRL4gjv7F4UQzo7E00sIcM4=
 github.com/gokoda/ids v0.0.0-20261206124321-e66aeb02a279/go.mod h1:yW+Bijnnb13o4eVE9yUTsH+mbq3f8wo6qeO5gezYVwc=
+github.com/gokoda/plug/http-server v0.0.0-20261206151441-cc0d88156d58 h1:6NHfanAq3wVnqYv+w4m+15zvdb1nhblfgE5MlF8uYh0=
+github.com/gokoda/plug/http-server v0.0.0-20261206151441-cc0d88156d58/go.mod h1:7FKc0FIONlWmyaRW8bcy60CDTlh7LlB+MFondsqqSqs=
 github.com/gokoda/plug/pg v0.0.0-20261206151441-cc0d88156d58 h1:cWJzXe68BRsofIyGC36tErT1iLke+0e6nZYxtpKAjh4=
 github.com/gokoda/plug/pg v0.0.0-20261206151441-cc0d88156d58/go.mod h1:emaHZ1VCZQTOmd4/REWUkGp5ielhgXrtbsx2aKXIc/I=
 github.com/gokoda/plug/redis v0.0.0-20261206151441-cc0d88156d58 h1:RopMDgeBaeta8fnMROENrQXz+VZzqecjKkxrzZWrNTA=
@@ -142,6 +144,8 @@ go.opentelemetry.io/otel/metric v1.48.0 h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU
 go.opentelemetry.io/otel/metric v1.48.0/go.mod h1:sgzQ/mqhJzbrA2xUtO3Bh7bqoDwZxtuE1tXBJfS9Lhw=
 go.opentelemetry.io/otel/sdk v1.48.0 h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=
 go.opentelemetry.io/otel/sdk v1.48.0/go.mod h1:FrKDqW0po4chr9XJ48sR8borRbMZ/ym10xrMWQETzFM=
+go.opentelemetry.io/otel/sdk/metric v1.48.0 h1:zu7cDV8E+M/ZMSHuG4xXp+mJerzJZ9Gvd9PVqzPPa4s=
+go.opentelemetry.io/otel/sdk/metric v1.48.0/go.mod h1:QuH0bjjuGpdityXBrF3+JmVRvyvKRJeCk3NxBgiQzCo=
 go.opentelemetry.io/otel/trace v1.48.0 h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=
 go.opentelemetry.io/otel/trace v1.48.0/go.mod h1:bwi5DwkYvU0t4AhGnAkfZ4YJDQosiB0zKnba7+bxvTU=
 go.uber.org/atomic v1.12.0 h1:BvcXdFKuviU4fTL/f+SxdQ5qJX/Jix8pAkgdUcb3XOE=
