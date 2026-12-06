@@ -46,6 +46,12 @@ github.com/gokoda/core v0.0.0-20261206132352-990e94a360d1 h1:9QQ9D6kwj1FiWz+IgxG
 github.com/gokoda/core v0.0.0-20261206132352-990e94a360d1/go.mod h1:ZsZZylG+RdF1m8miFPloyXQHvmoNHWbyTBzua/+NVtE=
 github.com/gokoda/ids v0.0.0-20261206124321-e66aeb02a279 h1:wkGzJo3SFyJ25PtKTpZUzRL4gjv7F4UQzo7E00sIcM4=
 github.com/gokoda/ids v0.0.0-20261206124321-e66aeb02a279/go.mod h1:yW+Bijnnb13o4eVE9yUTsH+mbq3f8wo6qeO5gezYVwc=
+github.com/gokoda/plug/grpc-client v0.0.0-20261206151441-cc0d88156d58 h1:o8FDj1UhlDpdKpbO0eKBl4STD3ZSjuSBeJETU/fwo+s=
+github.com/gokoda/plug/grpc-client v0.0.0-20261206151441-cc0d88156d58/go.mod h1:sl3b3GqKodJJQPHLqhDT2rB0McLwVMhUgczA/4hYeRo=
+github.com/gokoda/plug/grpc-server v0.0.0-20261206151441-cc0d88156d58 h1:1PqH4QRTIpvSOJa+2t6R8Ru4VKDLv5vHzeOwNIHWw/U=
+github.com/gokoda/plug/grpc-server v0.0.0-20261206151441-cc0d88156d58/go.mod h1:12IbFvlca5K7CucNyT5/SnTymaoW5ocx8jVG7O74Bv0=
+github.com/gokoda/plug/http-client v0.0.0-20261206151441-cc0d88156d58 h1:l7dDuNuhL3ZruAG84R0tkyr/aP7UE8OkKILKsmlIgzM=
+github.com/gokoda/plug/http-client v0.0.0-20261206151441-cc0d88156d58/go.mod h1:+hcaJdBCD7Li79R7ZEhP2Hyx9IOlN2lXpZIrs58GKa8=
 github.com/gokoda/plug/http-server v0.0.0-20261206151441-cc0d88156d58 h1:6NHfanAq3wVnqYv+w4m+15zvdb1nhblfgE5MlF8uYh0=
 github.com/gokoda/plug/http-server v0.0.0-20261206151441-cc0d88156d58/go.mod h1:7FKc0FIONlWmyaRW8bcy60CDTlh7LlB+MFondsqqSqs=
 github.com/gokoda/plug/pg v0.0.0-20261206151441-cc0d88156d58 h1:cWJzXe68BRsofIyGC36tErT1iLke+0e6nZYxtpKAjh4=
