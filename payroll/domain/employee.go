@@ -18,12 +18,12 @@ import (
 // Employee is someone on the payroll.
 type Employee struct {
 	ddd.Root
-	Name        string
-	Email       string `db:"email,unique"`
-	SalaryMinor int64  // monthly gross, in minor units of Currency
-	Currency    string
-	BankAccount string
-	HiredAt     time.Time
+	Name        string    `json:"name"`
+	Email       string    `db:"email,unique" json:"email"`
+	SalaryMinor int64     `json:"salary_minor"` // monthly gross, in minor units of Currency
+	Currency    string    `json:"currency"`
+	BankAccount string    `json:"bank_account"`
+	HiredAt     time.Time `json:"hired_at"`
 }
 
 // AggregateType names the aggregate in event metadata.

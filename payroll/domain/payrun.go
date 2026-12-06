@@ -21,15 +21,15 @@ const (
 // PayRun is one month's pay for every employee: draft → approved → paid.
 type PayRun struct {
 	ddd.Root
-	Period     string // YYYY-MM
-	Status     string
-	Currency   string
-	TotalMinor int64     // sum of net pay
-	Payslips   []Payslip // stored as jsonb: payslips only change with their pay run
-	CreatedAt  time.Time
-	ApprovedBy string
-	ApprovedAt *time.Time
-	PaidAt     *time.Time
+	Period     string     `json:"period"` // YYYY-MM
+	Status     string     `json:"status"`
+	Currency   string     `json:"currency"`
+	TotalMinor int64      `json:"total_minor"` // sum of net pay
+	Payslips   []Payslip  `json:"payslips"`    // stored as jsonb: payslips only change with their pay run
+	CreatedAt  time.Time  `json:"created_at"`
+	ApprovedBy string     `json:"approved_by,omitempty"`
+	ApprovedAt *time.Time `json:"approved_at,omitempty"`
+	PaidAt     *time.Time `json:"paid_at,omitempty"`
 }
 
 // Payslip is one employee's pay within a pay run.
