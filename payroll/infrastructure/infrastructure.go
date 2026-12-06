@@ -1,0 +1,62 @@
+// Package infrastructure binds the domain's ports to their adapters and
+// lists the modules payroll runs on.
+package infrastructure
+
+import (
+	"context"
+	"time"
+
+	"github.com/gokoda/core/app"
+	"github.com/gokoda/core/gokoda"
+	"github.com/gokoda/core/log"
+	"github.com/gokoda/core/schedule"
+	httpclient "github.com/gokoda/plug/http-client"
+	"github.com/gokoda/plug/pg"
+	"github.com/gokoda/plug/pulsar"
+	"github.com/gokoda/plug/redis"
+	"github.com/gokoda/porm"
+
+	payrollapp "github.com/gokoda/examples/payroll/app"
+	"github.com/gokoda/examples/payroll/app/services"
+	"github.com/gokoda/examples/payroll/domain/employee"
+	"github.com/gokoda/examples/payroll/domain/payrun"
+	"github.com/gokoda/examples/payroll/events"
+	"github.com/gokoda/examples/payroll/infrastructure/bank"
+	"github.com/gokoda/examples/payroll/infrastructure/migrations"
+	"github.com/gokoda/examples/payroll/infrastructure/repositories"
+)
+
+// Modules are the integrations payroll needs: Postgres (POSTGRES_*) with
+// its repositories and the outbox relay, Redis (REDIS_*), Pulsar
+// (PULSAR_URL) for publishing events, and the bank's API
+// (BANK_HTTP_BASE_URL).
+func Modules() []gokoda.Module {
+	return []gokoda.Module{
+		pg.Module(pg.WithMigrations(migrations.FS)),
+		porm.Module(porm.WithRepo[employee.Employee](), porm.WithRepo[payrun.PayRun](), porm.WithRelay()),
+		redis.Module(),
+		pulsar.Module(pulsar.WithPublisher(events.Topic)),
+		httpclient.Module("BANK", bank.New),
+	}
+}
+
+// Bind binds the repository ports and schedules the payouts.
+func Bind(b *gokoda.Binder) {
+	gokoda.Bind[employee.Repository](b, &repositories.Employees{})
+	gokoda.Bind[payrun.Repository](b, &repositories.PayRuns{})
+	b.Provide(newPayoutJob)
+}
+
+// PayoutJob pays approved pay runs every PAYROLL_PAYOUT_EVERY, on one
+// replica at a time (a Postgres lock).
+type PayoutJob struct{ app.Component }
+
+func newPayoutJob(db *pg.DB, payouts *services.PayoutService, s *payrollapp.Settings) *PayoutJob {
+	return &PayoutJob{schedule.Every("payouts", s.PayoutEvery, func(ctx context.Context) error {
+		n, err := payouts.PayApproved(ctx)
+		if n > 0 {
+			log.Info(ctx, "paid payslips", "count", n)
+		}
+		return err
+	}, schedule.Singleton(db), schedule.WithTimeout(time.Minute))}
+}

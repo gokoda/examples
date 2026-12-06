@@ -1,4 +1,4 @@
-package httpapi
+package webapi
 
 import (
 	"encoding/json"
@@ -8,21 +8,29 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gokoda/core/money"
 	httpserver "github.com/gokoda/plug/http-server"
 	"github.com/gokoda/plug/redis/memredis"
 	"github.com/gokoda/porm/memdb"
 
-	"github.com/gokoda/examples/payroll/domain"
-	"github.com/gokoda/examples/payroll/service"
+	"github.com/gokoda/examples/payroll/app"
+	"github.com/gokoda/examples/payroll/app/services"
+	"github.com/gokoda/examples/payroll/domain/employee"
+	"github.com/gokoda/examples/payroll/domain/payrun"
+	"github.com/gokoda/examples/payroll/infrastructure/repositories"
 )
 
 func newAPI(t *testing.T) http.Handler {
 	t.Helper()
 	db, store := memdb.New(), memredis.New()
-	svc := service.New(db, memdb.Repo[domain.Employee](db), memdb.Repo[domain.PayRun](db), store, money.Percent(15))
+	emps := &repositories.Employees{Repo: memdb.Repo[employee.Employee](db)}
+	runs := &repositories.PayRuns{Repo: memdb.Repo[payrun.PayRun](db)}
+	c := &Controller{
+		Employees: &services.EmployeeService{Employees: emps},
+		PayRuns:   &services.PayRunService{PayRuns: runs, Employees: emps, Cache: store, Settings: &app.Settings{TaxPercent: 15}},
+		Store:     store,
+	}
 	srv := httpserver.New(httpserver.Config{}, httpserver.WithLogger(slog.New(slog.DiscardHandler)))
-	Routes(srv, svc, store)
+	c.Register(srv)
 	return srv.Handler()
 }
 
@@ -43,7 +51,7 @@ func call(t *testing.T, h http.Handler, method, path, body string, headers ...st
 func TestAPI(t *testing.T) {
 	h := newAPI(t)
 	code, emp := call(t, h, "POST", "/employees", `{"name":"Ada","email":"ada@example.com","salary":"2,500.00","currency":"SLE","bank_account":"ACC-1"}`)
-	if code != 201 || emp["salary_minor"] != float64(250000) {
+	if code != 201 || emp["salary"].(map[string]any)["value"] != float64(250000) {
 		t.Fatalf("hire = %d %v", code, emp)
 	}
 	if code, body := call(t, h, "POST", "/employees", `{"name":"Ada","email":"ada@example.com","salary":"1","currency":"SLE","bank_account":"A"}`); code != 409 {
