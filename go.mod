@@ -3,18 +3,18 @@ module github.com/gokoda/examples
 go 1.26.5
 
 require (
-	github.com/gokoda/core v0.0.0-20261206132352-990e94a360d1
+	github.com/gokoda/core v0.0.0-20261206170652-163e42eccc72
 	github.com/gokoda/ids v0.0.0-20261206124321-e66aeb02a279
-	github.com/gokoda/plug/es v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/grpc-client v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/grpc-server v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/http-client v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/http-server v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/pg v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/pulsar v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/redis v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/plug/telemetry v0.0.0-20261206151441-cc0d88156d58
-	github.com/gokoda/porm v0.0.0-20261206153754-458e2dd8ad03
+	github.com/gokoda/plug/es v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/grpc-client v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/grpc-server v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/http-client v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/http-server v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/pg v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/pulsar v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/redis v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/plug/telemetry v0.0.0-20261206175616-c1a7d640f1f4
+	github.com/gokoda/porm v0.0.0-20261206175633-cf75ae97430d
 	github.com/testcontainers/testcontainers-go v0.45.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
