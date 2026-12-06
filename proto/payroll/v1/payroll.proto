@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package payroll.v1;
+
+option go_package = "github.com/gokoda/examples/gen/payroll/v1;payrollv1";
+
+// PayrollService exposes employees and pay runs to other services.
+service PayrollService {
+  rpc GetEmployee(GetEmployeeRequest) returns (GetEmployeeResponse);
+  rpc GetPayRun(GetPayRunRequest) returns (GetPayRunResponse);
+}
+
+message Money {
+  int64 minor = 1;      // amount in minor units (cents)
+  string currency = 2;  // ISO 4217
+}
+
+message GetEmployeeRequest {
+  string id = 1;
+}
+
+message GetEmployeeResponse {
+  Employee employee = 1;
+}
+
+message Employee {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  Money salary = 4;
+  string bank_account = 5;
+}
+
+message GetPayRunRequest {
+  string id = 1;
+}
+
+message GetPayRunResponse {
+  PayRun pay_run = 1;
+}
+
+message PayRun {
+  string id = 1;
+  string period = 2;  // YYYY-MM
+  string status = 3;  // draft, approved, paid
+  Money total = 4;
+  repeated Payslip payslips = 5;
+}
+
+message Payslip {
+  string id = 1;
+  string employee_id = 2;
+  Money gross = 3;
+  Money tax = 4;
+  Money net = 5;
+  string transfer_id = 6;  // set once paid
+}
