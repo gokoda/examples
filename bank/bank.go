@@ -6,6 +6,7 @@ package bank
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -20,25 +21,31 @@ import (
 	httpserver "github.com/gokoda/plug/http-server"
 	"github.com/gokoda/plug/redis"
 	"github.com/gokoda/plug/redis/idem"
+	"github.com/gokoda/plug/telemetry"
 )
 
 // Config is the bank's settings, loaded from BANK_* variables.
 type Config struct {
-	HTTP  httpserver.Config `env:"HTTP"`
-	Redis redis.Config      `env:"REDIS"`
-	Log   log.Config
+	HTTP      httpserver.Config `env:"HTTP"`
+	Redis     redis.Config      `env:"REDIS"`
+	Telemetry telemetry.Config  `env:"OTEL"`
+	Log       log.Config
 }
 
 // New builds the bank service.
 func New(ctx context.Context, cfg Config) (*app.App, error) {
-	a := app.New("bank", app.WithLogger(log.New(cfg.Log)))
+	tel, err := telemetry.Setup(ctx, "bank", cfg.Telemetry)
+	if err != nil {
+		return nil, err
+	}
+	a := app.New("bank", app.WithLogger(slog.New(telemetry.LogHandler(log.New(cfg.Log).Handler()))))
 	rdb, err := redis.Open(ctx, cfg.Redis, redis.WithLogger(a.Logger()))
 	if err != nil {
 		return nil, err
 	}
 	srv := httpserver.New(cfg.HTTP, httpserver.WithHealth(a.Health()), httpserver.WithLogger(a.Logger()))
 	Routes(srv, rdb)
-	a.Add(rdb, srv)
+	a.Add(tel, rdb, srv)
 	return a, nil
 }
 
