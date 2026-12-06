@@ -1,0 +1,94 @@
+# The whole example: three services and their infrastructure.
+#   docker compose -f deploy/compose.yaml up --build
+# Payroll HTTP on :28080 (gRPC :29090), search on :28081, bank on :28082, traces on
+# http://localhost:16686 (Jaeger).
+name: gokoda-examples
+
+x-service: &service
+  restart: unless-stopped
+
+services:
+  payroll:
+    <<: *service
+    build: { context: .., args: { SERVICE: payroll } }
+    ports: ["28080:8080", "29090:9090"]
+    environment:
+      PAYROLL_PG_URL: postgres://payroll:payroll@postgres:5432/payroll?sslmode=disable
+      PAYROLL_REDIS_ADDRS: redis:6379
+      PAYROLL_REDIS_KEY_PREFIX: "payroll:"
+      PAYROLL_PULSAR_URL: pulsar://pulsar:6650
+      PAYROLL_BANK_BASE_URL: http://bank:8080
+      PAYROLL_PAYOUT_EVERY: 10s
+      PAYROLL_OTEL_ENDPOINT: jaeger:4317
+      PAYROLL_OTEL_INSECURE: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      pulsar: { condition: service_healthy }
+      bank: { condition: service_started }
+
+  search:
+    <<: *service
+    build: { context: .., args: { SERVICE: search } }
+    ports: ["28081:8080"]
+    environment:
+      SEARCH_ES_ADDRESSES: http://elasticsearch:9200
+      SEARCH_PULSAR_URL: pulsar://pulsar:6650
+      SEARCH_PAYROLL_TARGET: payroll:9090
+      SEARCH_OTEL_ENDPOINT: jaeger:4317
+      SEARCH_OTEL_INSECURE: "true"
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+      pulsar: { condition: service_healthy }
+      payroll: { condition: service_started }
+
+  bank:
+    <<: *service
+    build: { context: .., args: { SERVICE: bank } }
+    ports: ["28082:8080"]
+    environment:
+      BANK_REDIS_ADDRS: redis:6379
+      BANK_REDIS_KEY_PREFIX: "bank:"
+      BANK_OTEL_ENDPOINT: jaeger:4317
+      BANK_OTEL_INSECURE: "true"
+    depends_on:
+      redis: { condition: service_started }
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: payroll
+      POSTGRES_PASSWORD: payroll
+      POSTGRES_DB: payroll
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "payroll"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+  pulsar:
+    image: apachepulsar/pulsar:5.0.0
+    command: ["sh", "-c", "bin/apply-config-from-env.py conf/standalone.conf && exec bin/pulsar standalone -nfw -nss"]
+    environment:
+      PULSAR_PREFIX_allowAutoTopicCreation: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/admin/v2/namespaces/public/default"]
+      interval: 5s
+      retries: 30
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s'"]
+      interval: 5s
+      retries: 40
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    ports: ["16686:16686"]

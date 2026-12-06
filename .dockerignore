@@ -1,0 +1,4 @@
+.git
+notes
+*.test
+coverage.out
