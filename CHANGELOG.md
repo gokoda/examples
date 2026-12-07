@@ -2,6 +2,16 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## Unreleased
+
+### Changed
+
+- payroll's domain has no persistence detail: `employee.Employee`, `payrun.PayRun` and `payrun.Payslip` lose their `db` and `json` tags, and `ddd.Root` has none (core, unreleased).
+- New package `payroll/infrastructure/records` holds the tables' shape (`records.Employee`, `records.PayRun`, `records.Payslip`); `porm.WithRepo` stores each aggregate through its record with `porm.Via`, and `AutoMigrate` builds the tables from the records. Columns and the stored payslip JSON keys are unchanged, so existing databases need nothing.
+- `views.Payslip` is the API's payslip (same JSON as before), instead of the domain's.
+- The unit tests' memdb repositories use the same records.
+- Requires porm and core at their pushed commits (unreleased, planned porm v0.3.0 and core v0.2.0).
+
 ## v0.2.0 (2026-12-07)
 
 ### Changed
