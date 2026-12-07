@@ -2,6 +2,12 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## Unreleased
+
+### Changed
+
+- Requires plug/pulsar v0.2.0, which can create missing topics (`PULSAR_CREATE_TOPICS=true`) on clusters without automatic topic creation. The compose stack and e2e test keep the broker's own auto-creation, so nothing else changes.
+
 ## v0.3.0 (2026-12-07)
 
 ### Changed

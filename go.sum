@@ -100,8 +100,8 @@ github.com/gokoda/plug/http-server v0.1.0 h1:P4v4eTxynY11aAj+Ar70AjHSG+O+A/a2QEJ
 github.com/gokoda/plug/http-server v0.1.0/go.mod h1:xpT6V1b5KVb2K8X4e8L7tcJg+BcWwGH8o3c08mKL8fE=
 github.com/gokoda/plug/pg v0.1.0 h1:J3GmUp2548eKq3Zws1EZf5ccFInNhA+dAFwXZ+yzMdY=
 github.com/gokoda/plug/pg v0.1.0/go.mod h1:6/wJuKBHmiUe9Em1XizSa+2/5RFu5XQ8ABVh5w3QpF0=
-github.com/gokoda/plug/pulsar v0.1.0 h1:mVSG9tJ2G/Ryver2lQ6QBchyxL5sZpbyJtkIjn8zmPk=
-github.com/gokoda/plug/pulsar v0.1.0/go.mod h1:DK7cZTHOGISe4Bcjmcf9kBIkcH94LTNRcyOAF+FAdig=
+github.com/gokoda/plug/pulsar v0.2.0 h1:FD3KWah+LNldqundTS7/v82U+DGAdceeeWsNl8sH4A4=
+github.com/gokoda/plug/pulsar v0.2.0/go.mod h1:VVd314UmLhCVloChoR6EWI7orGVijJ53JrxRvw2S2Zk=
 github.com/gokoda/plug/redis v0.1.0 h1:PLbIkD75H1V8yyU2dsRaSdaKH9BXP5K3cWTdHE2k9Y8=
 github.com/gokoda/plug/redis v0.1.0/go.mod h1:UtMBqagjkR8cnP+x4yRLcO33Mu9IKP3mZWgSK0HfoWs=
 github.com/gokoda/plug/telemetry v0.1.0 h1:Ob76uGw3KhF4UMez/6RSbhXlLz9v78vcSmesU+N095g=
