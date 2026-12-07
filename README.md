@@ -101,6 +101,10 @@ The unit tests run the use cases and APIs on the in-memory fakes and check that 
 buf generate    # needs protoc-gen-go and protoc-gen-go-grpc on PATH
 ```
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 MIT

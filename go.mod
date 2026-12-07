@@ -14,7 +14,7 @@ require (
 	github.com/gokoda/plug/pulsar v0.1.0
 	github.com/gokoda/plug/redis v0.1.0
 	github.com/gokoda/plug/telemetry v0.1.0
-	github.com/gokoda/porm v0.1.0
+	github.com/gokoda/porm v0.2.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12

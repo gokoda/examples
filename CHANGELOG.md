@@ -1,0 +1,24 @@
+# Changelog
+
+Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
+
+## v0.2.0 (2026-12-07)
+
+### Changed
+
+- payroll creates its tables from its aggregates with porm's `AutoMigrate` instead of a goose SQL migration: `infrastructure/migrations` is gone, `pg.Module()` takes no migrations, and `porm.Module` adds `porm.Index("status", "create_time")` for `ApprovedRuns` and `porm.AutoMigrate()`.
+- `PayRun.period` is tagged `db:",unique"`, so the one-run-per-month rule is a unique index as before.
+- Requires porm v0.2.0.
+
+### Upgrading a database made by v0.1.0
+
+The tables match, so nothing is rebuilt; porm only adds the index `pay_runs_status_create_time_idx`. The old `pay_runs_status` index and goose's `goose_db_version` table can be dropped by hand.
+
+## v0.1.0 (2026-12-06)
+
+First release: three services built on every Gokoda module.
+
+- **payroll**: `Employee` and `PayRun` aggregates, HTTP and gRPC APIs, Postgres repositories through porm with the outbox relay, a Redis cache, Pulsar events, a retried HTTP client for the bank, and a payout job on one replica at a time.
+- **search**: projects payroll's events into Elasticsearch, calls payroll over gRPC, and serves searches over HTTP.
+- **bank**: a stand-in bank API.
+- Docker Compose deployment, a Dockerfile per service, unit tests, an end-to-end test against real Postgres, Pulsar, Redis and Elasticsearch, and CI.
