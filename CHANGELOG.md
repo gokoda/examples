@@ -4,8 +4,14 @@ Notable changes to the Gokoda example services. They are applications, not a lib
 
 ## Unreleased
 
+Events go through `plug/events`, as a protobuf envelope.
+
 ### Changed
 
+- payroll's events are a protobuf contract: `payroll.v1.PayrollEvent` ([`proto/payroll/v1/events.proto`](proto/payroll/v1/events.proto)), one oneof case per event. `payroll/api/eventapi` declares the topic and encodes the domain events into it with `events.Proto`; the outbox stores the encoded bytes and the relay publishes them as before. **Breaking for consumers of the topic:** messages were JSON.
+- The domain events moved from `payroll/events` (removed) into their packages, without tags: `employee.Hired`, `payrun.Created`, `payrun.Approved` and `payrun.Paid`. Event names are unchanged.
+- search no longer imports payroll's Go code: `search/api/eventapi` decodes the envelope into its own `PayRunChanged` event, skipping employee events, and declares the topic it reads (`PayrollTopic`).
+- The payroll publisher has no default topic (`pulsar.WithPublisher("")`); every event is routed by `eventapi`.
 - Requires core v0.3.0: run by hand in a terminal, the services print the Gokoda banner and pretty logs; in compose and the e2e test they still log JSON.
 - Requires plug/pulsar v0.2.2, which can create missing topics (`PULSAR_CREATE_TOPICS=true`) and, on local clusters, tenants (`PULSAR_CREATE_TENANTS=true`) where the broker doesn't create them, retrying while a starting broker answers 5xx. The compose stack and e2e test keep the broker's own auto-creation, so nothing else changes.
 

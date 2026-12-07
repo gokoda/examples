@@ -6,8 +6,6 @@ import (
 
 	"github.com/gokoda/core/errs"
 	"github.com/gokoda/core/money"
-
-	"github.com/gokoda/examples/payroll/events"
 )
 
 func TestHire(t *testing.T) {
@@ -19,7 +17,7 @@ func TestHire(t *testing.T) {
 		t.Errorf("employee = %s %q %q %v", e.ID(), e.Name(), e.Email(), e.Salary())
 	}
 	evs := e.PullEvents()
-	if len(evs) != 1 || evs[0].Event.(events.EmployeeHired).EmployeeID != e.ID() {
+	if len(evs) != 1 || evs[0].Event.(Hired).EmployeeID != e.ID() {
 		t.Errorf("events = %+v", evs)
 	}
 	_, err = Hire(Spec{Name: " ", Email: "nope", Salary: money.New(0, "SLE")})

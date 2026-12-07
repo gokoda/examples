@@ -14,6 +14,7 @@ import (
 	httpserver "github.com/gokoda/plug/http-server"
 	"github.com/gokoda/plug/telemetry"
 
+	"github.com/gokoda/examples/payroll/api/eventapi"
 	"github.com/gokoda/examples/payroll/api/grpcapi"
 	"github.com/gokoda/examples/payroll/api/webapi"
 	"github.com/gokoda/examples/payroll/app"
@@ -27,6 +28,7 @@ func Service() *gokoda.Service {
 		Modules(telemetry.Module()).
 		Modules(infrastructure.Modules()...).
 		Modules(
+			eventapi.Module(),
 			httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
 			grpcserver.Module(grpcserver.WithServices(&grpcapi.PayrollService{})),
 		)

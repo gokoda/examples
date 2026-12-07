@@ -11,8 +11,6 @@ import (
 	"github.com/gokoda/core/ddd"
 	"github.com/gokoda/core/money"
 	"github.com/gokoda/ids"
-
-	"github.com/gokoda/examples/payroll/events"
 )
 
 // IDPrefix starts every employee id ("emp_…").
@@ -37,7 +35,7 @@ type Spec struct {
 	BankAccount string
 }
 
-// Hire validates a new employee and records events.EmployeeHired.
+// Hire validates a new employee and records Hired.
 func Hire(s Spec) (*Employee, error) {
 	name, email, account := strings.TrimSpace(s.Name), strings.ToLower(strings.TrimSpace(s.Email)), strings.TrimSpace(s.BankAccount)
 	var v ddd.Violations
@@ -53,7 +51,7 @@ func Hire(s Spec) (*Employee, error) {
 		Root: ddd.NewRoot(ids.New(IDPrefix)),
 		name: name, email: email, salaryMinor: s.Salary.Minor(), currency: s.Salary.Currency(), bankAccount: account,
 	}
-	e.Record(events.EmployeeHired{EmployeeID: e.ID(), Name: name, Email: email, Salary: s.Salary, HiredAt: e.CreateTime()})
+	e.Record(Hired{EmployeeID: e.ID(), Name: name, Email: email, Salary: s.Salary, HiredAt: e.CreateTime()})
 	return e, nil
 }
 

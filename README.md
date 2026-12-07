@@ -36,7 +36,7 @@ payroll/
   domain/          aggregates with private state and no tags, their events and ports (Repository, Bank)
   app/             use cases (services) and the views the APIs return
   infrastructure/  adapters for the ports (records: the tables; repositories: queries) and the module list
-  api/             webapi (HTTP controllers) and grpcapi (gRPC services)
+  api/             webapi (HTTP controllers), grpcapi (gRPC services) and eventapi (the events it publishes or consumes)
   payroll.go       Service(): gokoda.New("payroll").Bind(...).Modules(...)
 cmd/payroll/       main: payroll.Service().Start()
 ```
@@ -48,7 +48,8 @@ gokoda.New("payroll").
 		porm.Module(porm.WithRepo[employee.Employee](porm.Via[records.Employee]()),
 			porm.WithRepo[payrun.PayRun](porm.Via[records.PayRun](), porm.Index("status", "create_time")),
 			porm.WithRelay(), porm.AutoMigrate()), // aggregates stored through records; tables from the records
-		redis.Module(), pulsar.Module(pulsar.WithPublisher(events.Topic)), httpclient.Module("BANK", bank.New),
+		redis.Module(), pulsar.Module(pulsar.WithPublisher("")), httpclient.Module("BANK", bank.New),
+		eventapi.Module(), // each event to its topic, as a protobuf envelope
 		httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
 		grpcserver.Module(grpcserver.WithServices(&grpcapi.PayrollService{})))
 ```
@@ -69,6 +70,26 @@ type PayRunService struct {
 
 Aggregates keep their state private (`ddd.Root` brings id, version and create, update and delete times); porm maps the private fields to columns with no conversion code.
 
+## Events
+
+The domain records plain events (`employee.Hired`, `payrun.Approved`, …). [`payroll/api/eventapi`](payroll/api/eventapi/eventapi.go) declares where they go and how they look on the wire, with `plug/events`:
+
+```go
+events.Module(
+	events.Topic(Topic, events.Proto(encode, nil),
+		employee.Hired{}, payrun.Created{}, payrun.Approved{}, payrun.Paid{}),
+)
+```
+
+`encode` builds a `payroll.v1.PayrollEvent` ([`events.proto`](proto/payroll/v1/events.proto)), so the contract is the protobuf schema, not Go code. porm writes the encoded events to the outbox with the aggregate, and the relay publishes them to the topic.
+
+[`search/api/eventapi`](search/api/eventapi/eventapi.go) declares the same topic with a `decode` function that turns the envelope into search's own `PayRunChanged` event. It skips employee events, and its handler takes `PayRunChanged`:
+
+```go
+events.Module(events.Topic(PayrollTopic, events.Proto(nil, decode)))
+event.Handle(m, func(ctx context.Context, e PayRunChanged) error { return h.Projector.Project(ctx, e.PayRunID) })
+```
+
 ## What each package does here
 
 | Package | Where |
@@ -76,7 +97,7 @@ Aggregates keep their state private (`ddd.Root` brings id, version and create, u
 | `core/gokoda`, `core/di` | every `Service()`: modules, bindings and field injection; components start in dependency order |
 | `core/ddd`, `core/money`, `ids` | [`payroll/domain`](payroll/domain): `Employee` and `PayRun` aggregates with exact money, rules and recorded events |
 | `core/errs` | everywhere: kinds become HTTP statuses and gRPC codes and back |
-| `core/event` | [`payroll/events`](payroll/events) is the contract; search routes it with `event.Handle` |
+| `core/event`, `plug/events` | payroll's [`eventapi`](payroll/api/eventapi) publishes a protobuf envelope; search's [`eventapi`](search/api/eventapi) decodes it into its own event and routes it with `event.Handle` |
 | `core/schedule` | payroll's payout job, one replica at a time through a Postgres lock |
 | `porm`, `plug/pg` | payroll's repositories, optimistic locking, keyset paging, pure domain models stored through persistence records (`Via`), tables created from the records (`AutoMigrate`) and the outbox relay |
 | `plug/http-server` | the payroll, search and bank APIs |

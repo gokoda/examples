@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package payroll.v1;
+
+import "google/protobuf/timestamp.proto";
+import "payroll/v1/payroll.proto";
+
+option go_package = "github.com/gokoda/examples/gen/payroll/v1;payrollv1";
+
+// PayrollEvent is every message on payroll's events topic. Each carries one
+// event; the message key is the employee's or pay run's ID, so each one's
+// events arrive in order. Add fields and cases; never change or reuse a
+// field's number.
+message PayrollEvent {
+  oneof event {
+    EmployeeHired employee_hired = 1;
+    PayRunCreated pay_run_created = 2;
+    PayRunApproved pay_run_approved = 3;
+    PayRunPaid pay_run_paid = 4;
+  }
+}
+
+// EmployeeHired: an employee joined the payroll.
+message EmployeeHired {
+  string employee_id = 1;
+  string name = 2;
+  string email = 3;
+  Money salary = 4;
+  google.protobuf.Timestamp hired_at = 5;
+}
+
+// PayRunCreated: a draft pay run was calculated.
+message PayRunCreated {
+  string pay_run_id = 1;
+  string period = 2; // "2026-12"
+  int32 payslips = 3;
+  Money total = 4;
+}
+
+// PayRunApproved: a pay run was approved for payment.
+message PayRunApproved {
+  string pay_run_id = 1;
+  string approved_by = 2;
+  google.protobuf.Timestamp approved_at = 3;
+}
+
+// PayRunPaid: every payslip of a pay run was paid.
+message PayRunPaid {
+  string pay_run_id = 1;
+  string period = 2;
+  google.protobuf.Timestamp paid_at = 3;
+}

@@ -13,7 +13,6 @@ import (
 	"github.com/gokoda/ids"
 
 	"github.com/gokoda/examples/payroll/domain/employee"
-	"github.com/gokoda/examples/payroll/events"
 )
 
 // IDPrefix starts every pay run id ("prun_…").
@@ -77,7 +76,7 @@ func Calculate(period string, staff []*employee.Employee, taxRate money.BasisPoi
 		})
 	}
 	p.totalMinor = total.Minor()
-	p.Record(events.PayRunCreated{PayRunID: p.ID(), Period: period, Payslips: len(p.payslips), Total: total})
+	p.Record(Created{PayRunID: p.ID(), Period: period, Payslips: len(p.payslips), Total: total})
 	return p, nil
 }
 
@@ -99,7 +98,7 @@ func (p *PayRun) Approve(by string) error {
 	}
 	at := time.Now().UTC()
 	p.status, p.approvedBy, p.approvedAt = StatusApproved, by, &at
-	p.Record(events.PayRunApproved{PayRunID: p.ID(), ApprovedBy: by, ApprovedAt: at})
+	p.Record(Approved{PayRunID: p.ID(), ApprovedBy: by, ApprovedAt: at})
 	return nil
 }
 
@@ -132,7 +131,7 @@ func (p *PayRun) RecordTransfer(payslipID, transferID string) error {
 	if len(p.Unpaid()) == 0 {
 		at := time.Now().UTC()
 		p.status, p.paidAt = StatusPaid, &at
-		p.Record(events.PayRunPaid{PayRunID: p.ID(), Period: p.period, PaidAt: at})
+		p.Record(Paid{PayRunID: p.ID(), Period: p.period, PaidAt: at})
 	}
 	return nil
 }

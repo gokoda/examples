@@ -20,7 +20,6 @@ import (
 	"github.com/gokoda/examples/payroll/app/services"
 	"github.com/gokoda/examples/payroll/domain/employee"
 	"github.com/gokoda/examples/payroll/domain/payrun"
-	"github.com/gokoda/examples/payroll/events"
 	"github.com/gokoda/examples/payroll/infrastructure/bank"
 	"github.com/gokoda/examples/payroll/infrastructure/records"
 	"github.com/gokoda/examples/payroll/infrastructure/repositories"
@@ -30,7 +29,7 @@ import (
 // its repositories and the outbox relay, each aggregate stored through its
 // record in package records, whose tables porm creates and extends at
 // start-up (no SQL files), Redis (REDIS_*), Pulsar
-// (PULSAR_URL) for publishing events, and the bank's API
+// (PULSAR_URL) for publishing the events api/eventapi declares, and the bank's API
 // (BANK_HTTP_BASE_URL).
 func Modules() []gokoda.Module {
 	return []gokoda.Module{
@@ -42,7 +41,7 @@ func Modules() []gokoda.Module {
 			porm.AutoMigrate(),
 		),
 		redis.Module(),
-		pulsar.Module(pulsar.WithPublisher(events.Topic)),
+		pulsar.Module(pulsar.WithPublisher("")), // no default topic: eventapi routes every event
 		httpclient.Module("BANK", bank.New),
 	}
 }

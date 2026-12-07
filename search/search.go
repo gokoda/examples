@@ -12,7 +12,6 @@ import (
 	"github.com/gokoda/plug/telemetry"
 
 	payrollv1 "github.com/gokoda/examples/gen/payroll/v1"
-	"github.com/gokoda/examples/payroll/events"
 	"github.com/gokoda/examples/search/api/eventapi"
 	"github.com/gokoda/examples/search/api/webapi"
 	"github.com/gokoda/examples/search/app"
@@ -30,7 +29,8 @@ func Service() *gokoda.Service {
 			telemetry.Module(),
 			es.Module(),
 			grpcclient.Module("PAYROLL", payrollv1.NewPayrollServiceClient),
-			pulsar.Module(pulsar.WithEventConsumer(pulsar.ConsumerConfig{Topic: events.Topic, Subscription: "search"}, &eventapi.Handlers{})),
+			eventapi.Module(),
+			pulsar.Module(pulsar.WithEventConsumer(pulsar.ConsumerConfig{Topic: eventapi.PayrollTopic, Subscription: "search"}, &eventapi.Handlers{})),
 			httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
 		)
 }
