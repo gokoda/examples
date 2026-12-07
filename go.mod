@@ -3,7 +3,7 @@ module github.com/gokoda/examples
 go 1.26.5
 
 require (
-	github.com/gokoda/core v0.2.0
+	github.com/gokoda/core v0.3.0
 	github.com/gokoda/ids v0.1.0
 	github.com/gokoda/plug/es v0.1.0
 	github.com/gokoda/plug/grpc-client v0.1.0

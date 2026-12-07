@@ -6,6 +6,7 @@ Notable changes to the Gokoda example services. They are applications, not a lib
 
 ### Changed
 
+- Requires core v0.3.0: run by hand in a terminal, the services print the Gokoda banner and pretty logs; in compose and the e2e test they still log JSON.
 - Requires plug/pulsar v0.2.2, which can create missing topics (`PULSAR_CREATE_TOPICS=true`) and, on local clusters, tenants (`PULSAR_CREATE_TENANTS=true`) where the broker doesn't create them, retrying while a starting broker answers 5xx. The compose stack and e2e test keep the broker's own auto-creation, so nothing else changes.
 
 ## v0.3.0 (2026-12-07)
