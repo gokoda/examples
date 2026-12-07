@@ -3,18 +3,19 @@ module github.com/gokoda/examples
 go 1.26.5
 
 require (
-	github.com/gokoda/core v0.3.0
+	github.com/gokoda/core v0.4.0
 	github.com/gokoda/ids v0.1.0
 	github.com/gokoda/plug/es v0.1.0
+	github.com/gokoda/plug/events v0.1.0
 	github.com/gokoda/plug/grpc-client v0.1.0
 	github.com/gokoda/plug/grpc-server v0.1.0
 	github.com/gokoda/plug/http-client v0.1.0
 	github.com/gokoda/plug/http-server v0.1.0
 	github.com/gokoda/plug/pg v0.1.0
-	github.com/gokoda/plug/pulsar v0.2.2
+	github.com/gokoda/plug/pulsar v0.3.0
 	github.com/gokoda/plug/redis v0.1.0
 	github.com/gokoda/plug/telemetry v0.1.0
-	github.com/gokoda/porm v0.3.0
+	github.com/gokoda/porm v0.4.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12

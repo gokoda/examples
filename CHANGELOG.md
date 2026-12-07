@@ -2,7 +2,7 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
-## Unreleased
+## v0.4.0 (2026-12-07)
 
 Events go through `plug/events`, as a protobuf envelope.
 
@@ -12,8 +12,8 @@ Events go through `plug/events`, as a protobuf envelope.
 - The domain events moved from `payroll/events` (removed) into their packages, without tags: `employee.Hired`, `payrun.Created`, `payrun.Approved` and `payrun.Paid`. Event names are unchanged.
 - search no longer imports payroll's Go code: `search/api/eventapi` decodes the envelope into its own `PayRunChanged` event, skipping employee events, and declares the topic it reads (`PayrollTopic`).
 - The payroll publisher has no default topic (`pulsar.WithPublisher("")`); every event is routed by `eventapi`.
-- Requires core v0.3.0: run by hand in a terminal, the services print the Gokoda banner and pretty logs; in compose and the e2e test they still log JSON.
-- Requires plug/pulsar v0.2.2, which can create missing topics (`PULSAR_CREATE_TOPICS=true`) and, on local clusters, tenants (`PULSAR_CREATE_TENANTS=true`) where the broker doesn't create them, retrying while a starting broker answers 5xx. The compose stack and e2e test keep the broker's own auto-creation, so nothing else changes.
+- Requires core v0.4.0, porm v0.4.0, plug/pulsar v0.3.0 and plug/events v0.1.0. Since core v0.3.0, run by hand in a terminal, the services print the Gokoda banner and pretty logs; in compose and the e2e test they still log JSON.
+- Since plug/pulsar v0.2.2, Pulsar can create missing topics (`PULSAR_CREATE_TOPICS=true`) and, on local clusters, tenants (`PULSAR_CREATE_TENANTS=true`) where the broker doesn't create them, retrying while a starting broker answers 5xx. The compose stack and e2e test keep the broker's own auto-creation, so nothing else changes.
 
 ## v0.3.0 (2026-12-07)
 
