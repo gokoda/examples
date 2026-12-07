@@ -28,22 +28,37 @@ func FromEmployee(e *employee.Employee) Employee {
 
 // PayRun is a pay run as clients see it.
 type PayRun struct {
-	ID         string           `json:"id"`
-	Version    int64            `json:"version"`
-	Period     string           `json:"period"`
-	Status     string           `json:"status"`
-	Total      money.Amount     `json:"total"`
-	Payslips   []payrun.Payslip `json:"payslips"`
-	CreatedAt  time.Time        `json:"created_at"`
-	ApprovedBy string           `json:"approved_by,omitempty"`
-	ApprovedAt *time.Time       `json:"approved_at,omitempty"`
-	PaidAt     *time.Time       `json:"paid_at,omitempty"`
+	ID         string       `json:"id"`
+	Version    int64        `json:"version"`
+	Period     string       `json:"period"`
+	Status     string       `json:"status"`
+	Total      money.Amount `json:"total"`
+	Payslips   []Payslip    `json:"payslips"`
+	CreatedAt  time.Time    `json:"created_at"`
+	ApprovedBy string       `json:"approved_by,omitempty"`
+	ApprovedAt *time.Time   `json:"approved_at,omitempty"`
+	PaidAt     *time.Time   `json:"paid_at,omitempty"`
+}
+
+// Payslip is one employee's pay in a pay run, as clients see it.
+type Payslip struct {
+	ID          string       `json:"id"`
+	EmployeeID  string       `json:"employee_id"`
+	BankAccount string       `json:"bank_account"`
+	Gross       money.Amount `json:"gross"`
+	Tax         money.Amount `json:"tax"`
+	Net         money.Amount `json:"net"`
+	TransferID  string       `json:"transfer_id,omitempty"`
 }
 
 // FromPayRun builds the view.
 func FromPayRun(p *payrun.PayRun) PayRun {
-	return PayRun{
-		ID: p.ID(), Version: p.Version(), Period: p.Period(), Status: string(p.Status()), Total: p.Total(), Payslips: p.Payslips(),
+	v := PayRun{
+		ID: p.ID(), Version: p.Version(), Period: p.Period(), Status: string(p.Status()), Total: p.Total(),
 		CreatedAt: p.CreateTime(), ApprovedBy: p.ApprovedBy(), ApprovedAt: p.ApprovedAt(), PaidAt: p.PaidAt(),
 	}
+	for _, s := range p.Payslips() {
+		v.Payslips = append(v.Payslips, Payslip(s))
+	}
+	return v
 }
