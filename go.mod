@@ -11,7 +11,7 @@ require (
 	github.com/gokoda/plug/http-client v0.1.0
 	github.com/gokoda/plug/http-server v0.1.0
 	github.com/gokoda/plug/pg v0.1.0
-	github.com/gokoda/plug/pulsar v0.2.0
+	github.com/gokoda/plug/pulsar v0.2.2
 	github.com/gokoda/plug/redis v0.1.0
 	github.com/gokoda/plug/telemetry v0.1.0
 	github.com/gokoda/porm v0.3.0
