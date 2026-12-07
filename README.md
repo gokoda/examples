@@ -35,7 +35,7 @@ Each service follows the same layout, so its code is only domain, use cases and 
 payroll/
   domain/          aggregates with private state, their events and ports (Repository, Bank)
   app/             use cases (services) and the views the APIs return
-  infrastructure/  adapters for the ports, migrations and the module list
+  infrastructure/  adapters for the ports and the module list
   api/             webapi (HTTP controllers) and grpcapi (gRPC services)
   payroll.go       Service(): gokoda.New("payroll").Bind(...).Modules(...)
 cmd/payroll/       main: payroll.Service().Start()
@@ -44,8 +44,9 @@ cmd/payroll/       main: payroll.Service().Start()
 ```go
 gokoda.New("payroll").
 	Bind(app.Bind, infrastructure.Bind).
-	Modules(telemetry.Module(), pg.Module(pg.WithMigrations(migrations.FS)),
-		porm.Module(porm.WithRepo[employee.Employee](), porm.WithRepo[payrun.PayRun](), porm.WithRelay()),
+	Modules(telemetry.Module(), pg.Module(),
+		porm.Module(porm.WithRepo[employee.Employee](), porm.WithRepo[payrun.PayRun](porm.Index("status", "create_time")),
+			porm.WithRelay(), porm.AutoMigrate()), // tables from the aggregates, no SQL files
 		redis.Module(), pulsar.Module(pulsar.WithPublisher(events.Topic)), httpclient.Module("BANK", bank.New),
 		httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
 		grpcserver.Module(grpcserver.WithServices(&grpcapi.PayrollService{})))
@@ -76,7 +77,7 @@ Aggregates keep their state private (`ddd.Root` brings id, version and create, u
 | `core/errs` | everywhere: kinds become HTTP statuses and gRPC codes and back |
 | `core/event` | [`payroll/events`](payroll/events) is the contract; search routes it with `event.Handle` |
 | `core/schedule` | payroll's payout job, one replica at a time through a Postgres lock |
-| `porm`, `plug/pg` | payroll's repositories, optimistic locking, keyset paging, migrations and the outbox relay |
+| `porm`, `plug/pg` | payroll's repositories, optimistic locking, keyset paging, tables created from the aggregates (`AutoMigrate`) and the outbox relay |
 | `plug/http-server` | the payroll, search and bank APIs |
 | `plug/http-client` | payroll's [bank adapter](payroll/infrastructure/bank), retried safely with an Idempotency-Key |
 | `plug/grpc-server`, `plug/grpc-client` | payroll serves [`payroll.v1`](proto/payroll/v1/payroll.proto); search calls it |

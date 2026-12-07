@@ -32,7 +32,7 @@ const (
 // (payslips go to a jsonb column, since they only change with their run).
 type PayRun struct {
 	ddd.Root
-	period     string // YYYY-MM
+	period     string `db:",unique"` // YYYY-MM; one run per month
 	status     Status
 	currency   string
 	totalMinor int64 // sum of net pay

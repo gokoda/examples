@@ -22,18 +22,23 @@ import (
 	"github.com/gokoda/examples/payroll/domain/payrun"
 	"github.com/gokoda/examples/payroll/events"
 	"github.com/gokoda/examples/payroll/infrastructure/bank"
-	"github.com/gokoda/examples/payroll/infrastructure/migrations"
 	"github.com/gokoda/examples/payroll/infrastructure/repositories"
 )
 
 // Modules are the integrations payroll needs: Postgres (POSTGRES_*) with
-// its repositories and the outbox relay, Redis (REDIS_*), Pulsar
+// its repositories and the outbox relay, whose tables porm creates and
+// extends from the aggregates at start-up (no SQL files), Redis (REDIS_*), Pulsar
 // (PULSAR_URL) for publishing events, and the bank's API
 // (BANK_HTTP_BASE_URL).
 func Modules() []gokoda.Module {
 	return []gokoda.Module{
-		pg.Module(pg.WithMigrations(migrations.FS)),
-		porm.Module(porm.WithRepo[employee.Employee](), porm.WithRepo[payrun.PayRun](), porm.WithRelay()),
+		pg.Module(),
+		porm.Module(
+			porm.WithRepo[employee.Employee](),
+			porm.WithRepo[payrun.PayRun](porm.Index("status", "create_time")), // ApprovedRuns
+			porm.WithRelay(),
+			porm.AutoMigrate(),
+		),
 		redis.Module(),
 		pulsar.Module(pulsar.WithPublisher(events.Topic)),
 		httpclient.Module("BANK", bank.New),
