@@ -18,12 +18,13 @@ import (
 // IDPrefix starts every employee id ("emp_…").
 const IDPrefix = "emp"
 
-// Employee is an aggregate; its state is private and porm stores it as is.
+// Employee is an aggregate; its state is private, and how it is stored is
+// the infrastructure's business (see payroll/infrastructure/records).
 type Employee struct {
 	ddd.Root
 	name        string
-	email       string `db:"email,unique"`
-	salaryMinor int64  // monthly gross, in minor units of currency
+	email       string
+	salaryMinor int64 // monthly gross, in minor units of currency
 	currency    string
 	bankAccount string
 }

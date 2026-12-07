@@ -10,12 +10,14 @@ import (
 	"github.com/gokoda/core/errs"
 	"github.com/gokoda/core/money"
 	"github.com/gokoda/plug/redis/memredis"
+	"github.com/gokoda/porm"
 	"github.com/gokoda/porm/memdb"
 
 	"github.com/gokoda/examples/payroll/app"
 	"github.com/gokoda/examples/payroll/app/services"
 	"github.com/gokoda/examples/payroll/domain/employee"
 	"github.com/gokoda/examples/payroll/domain/payrun"
+	"github.com/gokoda/examples/payroll/infrastructure/records"
 	"github.com/gokoda/examples/payroll/infrastructure/repositories"
 )
 
@@ -53,8 +55,8 @@ type env struct {
 // the service's modules wire them on Postgres and Redis.
 func newEnv() env {
 	db, cache := memdb.New(), memredis.New()
-	emps := &repositories.Employees{Repo: memdb.Repo[employee.Employee](db)}
-	runs := &repositories.PayRuns{Repo: memdb.Repo[payrun.PayRun](db)}
+	emps := &repositories.Employees{Repo: memdb.Repo[employee.Employee](db, porm.Via[records.Employee]())}
+	runs := &repositories.PayRuns{Repo: memdb.Repo[payrun.PayRun](db, porm.Via[records.PayRun]())}
 	e := env{db: db, cache: cache, bank: &fakeBank{transfers: map[string]string{}, down: map[string]bool{}}}
 	e.employees = &services.EmployeeService{Employees: emps}
 	e.payruns = &services.PayRunService{PayRuns: runs, Employees: emps, Cache: cache, Settings: &app.Settings{TaxPercent: 15}}

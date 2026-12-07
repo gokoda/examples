@@ -1,7 +1,8 @@
 // Package repositories implements the domain's repository ports on porm.
 // Each embeds the *porm.Repo that porm.Module provides (injected), so it
-// only adds the domain's own queries; porm maps the aggregates' private
-// fields to columns by itself.
+// only adds the domain's own queries. The repositories take and return
+// aggregates; porm stores them through their records (package records),
+// whose column names the queries use.
 package repositories
 
 import (

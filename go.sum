@@ -84,8 +84,8 @@ github.com/go-viper/mapstructure/v2 v2.4.0 h1:EBsztssimR/CONLSZZ04E8qAkxNYq4Qp9L
 github.com/go-viper/mapstructure/v2 v2.4.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
 github.com/gogo/protobuf v1.3.2 h1:Ov1cvc58UF3b5XjBnZv7+opcTcQFZebYjWzi34vdm4Q=
 github.com/gogo/protobuf v1.3.2/go.mod h1:P1XiOD3dCwIKUDQYPy72D8LYyHL2YPYrpS2s69NZV8Q=
-github.com/gokoda/core v0.1.0 h1:6LZIZ0nKI29meAcglsPnBjhVxXWsJIHEA+E6yKVCLbk=
-github.com/gokoda/core v0.1.0/go.mod h1:0fS9A0/d7ntgpvfzW7uEn5FmHC2SAMvCn8QD0RHLQCA=
+github.com/gokoda/core v0.1.1-0.20261207083646-3f83c1f3a7db h1:erRWVmHuEMvrpBerufX4qHFacxnqx/Otvt6QCqcldnI=
+github.com/gokoda/core v0.1.1-0.20261207083646-3f83c1f3a7db/go.mod h1:0fS9A0/d7ntgpvfzW7uEn5FmHC2SAMvCn8QD0RHLQCA=
 github.com/gokoda/ids v0.1.0 h1:JEDhpYB3F0rc3UrpTP8hcJL8VHmkQ9Oq4Gl7SjWdfd4=
 github.com/gokoda/ids v0.1.0/go.mod h1:yW+Bijnnb13o4eVE9yUTsH+mbq3f8wo6qeO5gezYVwc=
 github.com/gokoda/plug/es v0.1.0 h1:5t6CIEvZv+MnTFhbWJbHIVCh8gs09gCw/usMQf5FMok=
@@ -106,8 +106,8 @@ github.com/gokoda/plug/redis v0.1.0 h1:PLbIkD75H1V8yyU2dsRaSdaKH9BXP5K3cWTdHE2k9
 github.com/gokoda/plug/redis v0.1.0/go.mod h1:UtMBqagjkR8cnP+x4yRLcO33Mu9IKP3mZWgSK0HfoWs=
 github.com/gokoda/plug/telemetry v0.1.0 h1:Ob76uGw3KhF4UMez/6RSbhXlLz9v78vcSmesU+N095g=
 github.com/gokoda/plug/telemetry v0.1.0/go.mod h1:0dvh/cWs5YBaGVbRv1g3pfnWjMVUreESPO7lPRAjx+Q=
-github.com/gokoda/porm v0.2.0 h1:qZ1Px12dWVtUiGK5gmtpzZLU1gkdMYKdprxypN2hfvw=
-github.com/gokoda/porm v0.2.0/go.mod h1:Pc6TlIB5i+WlzLiJ5KB5cCyRB5mnmGL5crL1hq4+ba0=
+github.com/gokoda/porm v0.2.1-0.20261207083653-eea2f7d83c23 h1:CL+cI+LbVINNqq+gPLrjFXxQ/bgmNfy5S6BhaFlaQcs=
+github.com/gokoda/porm v0.2.1-0.20261207083653-eea2f7d83c23/go.mod h1:p9gyCkvA2D1zjLvHSc293J+DSUp4SlhTejLwWKzHV3M=
 github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
 github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=

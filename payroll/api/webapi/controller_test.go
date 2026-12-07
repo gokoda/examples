@@ -10,20 +10,22 @@ import (
 
 	httpserver "github.com/gokoda/plug/http-server"
 	"github.com/gokoda/plug/redis/memredis"
+	"github.com/gokoda/porm"
 	"github.com/gokoda/porm/memdb"
 
 	"github.com/gokoda/examples/payroll/app"
 	"github.com/gokoda/examples/payroll/app/services"
 	"github.com/gokoda/examples/payroll/domain/employee"
 	"github.com/gokoda/examples/payroll/domain/payrun"
+	"github.com/gokoda/examples/payroll/infrastructure/records"
 	"github.com/gokoda/examples/payroll/infrastructure/repositories"
 )
 
 func newAPI(t *testing.T) http.Handler {
 	t.Helper()
 	db, store := memdb.New(), memredis.New()
-	emps := &repositories.Employees{Repo: memdb.Repo[employee.Employee](db)}
-	runs := &repositories.PayRuns{Repo: memdb.Repo[payrun.PayRun](db)}
+	emps := &repositories.Employees{Repo: memdb.Repo[employee.Employee](db, porm.Via[records.Employee]())}
+	runs := &repositories.PayRuns{Repo: memdb.Repo[payrun.PayRun](db, porm.Via[records.PayRun]())}
 	c := &Controller{
 		Employees: &services.EmployeeService{Employees: emps},
 		PayRuns:   &services.PayRunService{PayRuns: runs, Employees: emps, Cache: store, Settings: &app.Settings{TaxPercent: 15}},

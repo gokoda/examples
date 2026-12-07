@@ -28,11 +28,11 @@ const (
 	StatusPaid     Status = "paid"
 )
 
-// PayRun is an aggregate; its state is private and porm stores it as is
-// (payslips go to a jsonb column, since they only change with their run).
+// PayRun is an aggregate; its state is private, and how it is stored is the
+// infrastructure's business (see payroll/infrastructure/records).
 type PayRun struct {
 	ddd.Root
-	period     string `db:",unique"` // YYYY-MM; one run per month
+	period     string // YYYY-MM; one run per month
 	status     Status
 	currency   string
 	totalMinor int64 // sum of net pay
@@ -44,13 +44,13 @@ type PayRun struct {
 
 // Payslip is one employee's pay in a pay run: a value object.
 type Payslip struct {
-	ID          string       `json:"id"`
-	EmployeeID  string       `json:"employee_id"`
-	BankAccount string       `json:"bank_account"`
-	Gross       money.Amount `json:"gross"`
-	Tax         money.Amount `json:"tax"`
-	Net         money.Amount `json:"net"`
-	TransferID  string       `json:"transfer_id,omitempty"` // set once paid
+	ID          string
+	EmployeeID  string
+	BankAccount string
+	Gross       money.Amount
+	Tax         money.Amount
+	Net         money.Amount
+	TransferID  string // set once paid
 }
 
 // Calculate makes a draft pay run for period: one payslip per employee,
