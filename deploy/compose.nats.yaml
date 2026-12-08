@@ -1,0 +1,35 @@
+# Runs the example on NATS JetStream instead of Pulsar:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.nats.yaml up --build
+# Payroll and search switch with BROKER=nats; nothing else in them changes.
+# NATS runs in about 50 MB of memory, where Pulsar standalone needs 1 GB or
+# more, so Pulsar is left out (it is only started with --profile pulsar).
+services:
+  payroll:
+    environment:
+      BROKER: nats
+      NATS_URL: nats://nats:4222
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      nats: { condition: service_healthy }
+      bank: { condition: service_started }
+
+  search:
+    environment:
+      BROKER: nats
+      NATS_URL: nats://nats:4222
+    depends_on: !override
+      elasticsearch: { condition: service_healthy }
+      nats: { condition: service_healthy }
+      payroll: { condition: service_started }
+
+  pulsar:
+    profiles: [pulsar]
+
+  nats:
+    image: nats:2.12-alpine
+    command: ["-js", "-m", "8222"] # JetStream, and monitoring for the health check
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      retries: 30

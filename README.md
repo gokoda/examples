@@ -5,7 +5,7 @@
 A small payroll system built from every Gokoda package: three services that hire employees, calculate monthly pay runs, pay them through a bank and make payslips searchable.
 
 ```
-          HTTP :8080                 Pulsar: payroll-events                 HTTP :8081
+          HTTP :8080            Pulsar or NATS: payroll-events              HTTP :8081
  people ───────────▶ payroll ──outbox──relay──────────────────▶ search ◀─────────── people
                      │  │  ▲                                     │  │
             Postgres ┘  │  └─────────────── gRPC :9090 ──────────┘  └ Elasticsearch
@@ -26,6 +26,14 @@ curl -s 'localhost:28081/payslips?q=ada'                                        
 ```
 
 Traces for every request, query, cache call, event and search land in Jaeger at http://localhost:16686.
+
+### On NATS instead of Pulsar
+
+```sh
+docker compose -f deploy/compose.yaml -f deploy/compose.nats.yaml up --build
+```
+
+Payroll and search read `BROKER` (`pulsar` by default, or `nats`) and set up [`plug/pulsar`](https://github.com/gokoda/plug/tree/main/pulsar) or [`plug/nats`](https://github.com/gokoda/plug/tree/main/nats) with the same options ([`internal/broker`](internal/broker/broker.go)). Nothing else in them changes: the same handlers, events catalog, outbox and topics. NATS with JetStream runs in about 50 MB of memory instead of Pulsar's 1 GB or more, so the override leaves Pulsar out.
 
 ## How a service is put together
 
@@ -103,7 +111,7 @@ event.Handle(m, func(ctx context.Context, e PayRunChanged) error { return h.Proj
 | `plug/http-server` | the payroll, search and bank APIs |
 | `plug/http-client` | payroll's [bank adapter](payroll/infrastructure/bank), retried safely with an Idempotency-Key |
 | `plug/grpc-server`, `plug/grpc-client` | payroll serves [`payroll.v1`](proto/payroll/v1/payroll.proto); search calls it |
-| `plug/pulsar` | the outbox relay publishes to Pulsar; search consumes with retries and a dead-letter topic |
+| `plug/pulsar`, `plug/nats` | the outbox relay publishes to Pulsar or NATS (`BROKER`); search consumes with retries, per-key order and a dead-letter topic |
 | `plug/redis` | cached pay runs, idempotent `POST /payruns`, idempotent bank transfers |
 | `plug/es` | search's payslips index and keyset-paged search |
 | `plug/telemetry` | traces and logs with trace IDs, exported to Jaeger |
@@ -112,7 +120,7 @@ event.Handle(m, func(ctx context.Context, e PayRunChanged) error { return h.Proj
 
 ```sh
 go test ./...                     # no Docker: memdb, memredis and in-process servers
-go test -tags integration ./e2e   # all three services against real Postgres, Redis, Pulsar and Elasticsearch
+go test -tags integration ./e2e   # all three services against real Postgres, Redis and Elasticsearch, once on Pulsar and once on NATS
 ```
 
 The unit tests run the use cases and APIs on the in-memory fakes and check that each service's wiring resolves. The end-to-end test starts the infrastructure with testcontainers, runs the three services in-process and takes a pay run from hire to search.

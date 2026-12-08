@@ -2,6 +2,18 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## Unreleased
+
+### Added
+
+- payroll and search run on NATS JetStream as well as Pulsar: `BROKER=nats` (default `pulsar`) sets up `plug/nats` instead of `plug/pulsar` with the same options, through the small `internal/broker` module. Handlers, the events catalog, the outbox and topic names don't change.
+- `deploy/compose.nats.yaml`: `docker compose -f deploy/compose.yaml -f deploy/compose.nats.yaml up --build` runs the stack on NATS (about 50 MB) and leaves Pulsar out.
+- The end-to-end test runs the pay run from hiring to search on both brokers.
+
+### Changed
+
+- Requires plug/nats v0.1.0.
+
 ## v0.4.0 (2026-12-07)
 
 Events go through `plug/events`, as a protobuf envelope.
