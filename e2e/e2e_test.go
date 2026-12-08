@@ -1,8 +1,8 @@
 //go:build integration
 
 // Package e2e runs the three services in-process against real Postgres,
-// Redis, Pulsar and Elasticsearch and takes one pay run from hiring to
-// search.
+// Redis, Pulsar or NATS, and Elasticsearch and takes one pay run from
+// hiring to search, once on each broker.
 package e2e
 
 import (
@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"sync"
@@ -34,8 +35,35 @@ type container struct {
 	addr         *string
 }
 
+// brokers are the message brokers the services can run on, and the
+// environment that points them at one.
+var brokers = map[string]struct {
+	req    testcontainers.ContainerRequest
+	port   string
+	scheme string
+	env    func(addr string) map[string]string
+}{
+	"pulsar": {
+		testcontainers.ContainerRequest{
+			Image: "apachepulsar/pulsar:5.0.0", ExposedPorts: []string{"6650/tcp", "8080/tcp"},
+			Cmd:        []string{"sh", "-c", "bin/apply-config-from-env.py conf/standalone.conf && exec bin/pulsar standalone -nfw -nss"},
+			Env:        map[string]string{"PULSAR_PREFIX_allowAutoTopicCreation": "true"},
+			WaitingFor: wait.ForHTTP("/admin/v2/namespaces/public/default").WithPort("8080/tcp").WithStartupTimeout(3 * time.Minute),
+		}, "6650/tcp", "pulsar://",
+		func(addr string) map[string]string { return map[string]string{"BROKER": "pulsar", "PULSAR_URL": addr} },
+	},
+	"nats": {
+		testcontainers.ContainerRequest{
+			Image: "nats:2.12-alpine", ExposedPorts: []string{"4222/tcp"}, Cmd: []string{"-js"},
+			WaitingFor: wait.ForLog("Server is ready").WithStartupTimeout(time.Minute),
+		}, "4222/tcp", "nats://",
+		func(addr string) map[string]string { return map[string]string{"BROKER": "nats", "NATS_URL": addr} },
+	},
+}
+
 // startInfra starts the four containers in parallel.
-func startInfra(t *testing.T) (pg, rdb, broker, elastic string) {
+func startInfra(t *testing.T, brokerName string) (pg, rdb, broker, elastic string) {
+	b := brokers[brokerName]
 	ctx := context.Background()
 	cs := []container{
 		{testcontainers.ContainerRequest{
@@ -47,12 +75,7 @@ func startInfra(t *testing.T) (pg, rdb, broker, elastic string) {
 			Image: "redis:7-alpine", ExposedPorts: []string{"6379/tcp"},
 			WaitingFor: wait.ForLog("Ready to accept connections").WithStartupTimeout(time.Minute),
 		}, "6379/tcp", "", &rdb},
-		{testcontainers.ContainerRequest{
-			Image: "apachepulsar/pulsar:5.0.0", ExposedPorts: []string{"6650/tcp", "8080/tcp"},
-			Cmd:        []string{"sh", "-c", "bin/apply-config-from-env.py conf/standalone.conf && exec bin/pulsar standalone -nfw -nss"},
-			Env:        map[string]string{"PULSAR_PREFIX_allowAutoTopicCreation": "true"},
-			WaitingFor: wait.ForHTTP("/admin/v2/namespaces/public/default").WithPort("8080/tcp").WithStartupTimeout(3 * time.Minute),
-		}, "6650/tcp", "pulsar://", &broker},
+		{b.req, b.port, b.scheme, &broker},
 		{testcontainers.ContainerRequest{
 			Image: "docker.elastic.co/elasticsearch/elasticsearch:8.12.2", ExposedPorts: []string{"9200/tcp"},
 			// CI disks are often past Elasticsearch's disk watermarks, which
@@ -109,22 +132,26 @@ func build(t *testing.T, svc *gokoda.Service, env map[string]string) *gokoda.Ser
 	return svc
 }
 
-func TestPayRunFromHireToSearch(t *testing.T) {
-	pg, rdb, broker, elastic := startInfra(t)
+func TestPayRunFromHireToSearch(t *testing.T)       { payRunFromHireToSearch(t, "pulsar") }
+func TestPayRunFromHireToSearchOnNATS(t *testing.T) { payRunFromHireToSearch(t, "nats") }
+
+func payRunFromHireToSearch(t *testing.T, brokerName string) {
+	pg, rdb, broker, elastic := startInfra(t, brokerName)
+	brokerEnv := brokers[brokerName].env(broker)
 	t.Setenv("LOG_LEVEL", "warn")
 	bankAddr, payrollHTTP, payrollGRPC, searchHTTP := freeAddr(t), freeAddr(t), freeAddr(t), freeAddr(t)
 
 	services := []*gokoda.Service{
 		build(t, bank.Service(), map[string]string{"HTTP_SERVER_ADDR": bankAddr, "REDIS_ADDRS": rdb, "REDIS_KEY_PREFIX": "bank:"}),
-		build(t, payroll.Service(), map[string]string{
+		build(t, payroll.Service(), with(brokerEnv, map[string]string{
 			"HTTP_SERVER_ADDR": payrollHTTP, "GRPC_SERVER_ADDR": payrollGRPC,
 			"POSTGRES_URL":     "postgres://payroll:payroll@" + pg + "/payroll?sslmode=disable",
-			"REDIS_KEY_PREFIX": "payroll:", "PULSAR_URL": broker, "BANK_HTTP_BASE_URL": "http://" + bankAddr,
+			"REDIS_KEY_PREFIX": "payroll:", "BANK_HTTP_BASE_URL": "http://" + bankAddr,
 			"PAYROLL_TAX_PERCENT": "15", "PAYROLL_PAYOUT_EVERY": "500ms",
-		}),
-		build(t, search.Service(), map[string]string{
+		})),
+		build(t, search.Service(), with(brokerEnv, map[string]string{
 			"HTTP_SERVER_ADDR": searchHTTP, "ES_ADDRESSES": elastic, "ES_REQUEST_TIMEOUT": "60s", "PAYROLL_GRPC_TARGET": payrollGRPC,
-		}),
+		})),
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	var running sync.WaitGroup
@@ -185,6 +212,13 @@ func TestPayRunFromHireToSearch(t *testing.T) {
 	if page.Total != 1 || page.Items[0].EmployeeName != "Ada Lovelace" || page.Items[0].Net != 2_125_00 {
 		t.Errorf("search by name = %+v", page)
 	}
+}
+
+// with merges environments.
+func with(a, b map[string]string) map[string]string {
+	out := maps.Clone(a)
+	maps.Copy(out, b)
+	return out
 }
 
 func eventually(t *testing.T, d time.Duration, ok func() bool) {
