@@ -2,7 +2,7 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
-## Unreleased
+## v0.5.0 (2026-12-08)
 
 ### Added
 
