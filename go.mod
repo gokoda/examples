@@ -11,6 +11,7 @@ require (
 	github.com/gokoda/plug/grpc-server v0.1.0
 	github.com/gokoda/plug/http-client v0.1.0
 	github.com/gokoda/plug/http-server v0.1.0
+	github.com/gokoda/plug/nats v0.2.0
 	github.com/gokoda/plug/pg v0.1.1
 	github.com/gokoda/plug/pulsar v0.3.0
 	github.com/gokoda/plug/redis v0.1.0
@@ -55,7 +56,6 @@ require (
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
-	github.com/gokoda/plug/nats v0.1.0 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/google/gofuzz v1.2.0 // indirect

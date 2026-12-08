@@ -2,6 +2,12 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## Unreleased
+
+### Changed
+
+- Requires plug/nats v0.2.0 (broadcast consumers); the examples don't use broadcast yet, so behaviour is unchanged.
+
 ## v0.5.0 (2026-12-08)
 
 ### Added

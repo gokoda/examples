@@ -84,8 +84,6 @@ github.com/go-viper/mapstructure/v2 v2.4.0 h1:EBsztssimR/CONLSZZ04E8qAkxNYq4Qp9L
 github.com/go-viper/mapstructure/v2 v2.4.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
 github.com/gogo/protobuf v1.3.2 h1:Ov1cvc58UF3b5XjBnZv7+opcTcQFZebYjWzi34vdm4Q=
 github.com/gogo/protobuf v1.3.2/go.mod h1:P1XiOD3dCwIKUDQYPy72D8LYyHL2YPYrpS2s69NZV8Q=
-github.com/gokoda/core v0.4.0 h1:8DqurbRRJfKt5IExOGy8bCCfCgzOGsYjX39ZSoADQV8=
-github.com/gokoda/core v0.4.0/go.mod h1:0fS9A0/d7ntgpvfzW7uEn5FmHC2SAMvCn8QD0RHLQCA=
 github.com/gokoda/core v0.5.0 h1:lrMMJvb4z1rxxQ3n5M32DV3INEm59C7lMUGf9fg4hjE=
 github.com/gokoda/core v0.5.0/go.mod h1:0fS9A0/d7ntgpvfzW7uEn5FmHC2SAMvCn8QD0RHLQCA=
 github.com/gokoda/ids v0.1.0 h1:JEDhpYB3F0rc3UrpTP8hcJL8VHmkQ9Oq4Gl7SjWdfd4=
@@ -102,10 +100,8 @@ github.com/gokoda/plug/http-client v0.1.0 h1:jGzEITrpoCJs87y1pyr565I64zIGvZUgYbL
 github.com/gokoda/plug/http-client v0.1.0/go.mod h1:4tOrwa8pdXkZK1yyaRVqU2ZhHaGDPrS44QIvSRyfFbM=
 github.com/gokoda/plug/http-server v0.1.0 h1:P4v4eTxynY11aAj+Ar70AjHSG+O+A/a2QEJOJGDJBdE=
 github.com/gokoda/plug/http-server v0.1.0/go.mod h1:xpT6V1b5KVb2K8X4e8L7tcJg+BcWwGH8o3c08mKL8fE=
-github.com/gokoda/plug/nats v0.1.0 h1:NPG96kdUkI1Jr5BsSFsHgfiIBPFS7h92cN+aoIyjddg=
-github.com/gokoda/plug/nats v0.1.0/go.mod h1:iqsDyY/tSM4j7DlWr8txJNoVMQMTzSXSvip3yfVDHbQ=
-github.com/gokoda/plug/pg v0.1.0 h1:J3GmUp2548eKq3Zws1EZf5ccFInNhA+dAFwXZ+yzMdY=
-github.com/gokoda/plug/pg v0.1.0/go.mod h1:6/wJuKBHmiUe9Em1XizSa+2/5RFu5XQ8ABVh5w3QpF0=
+github.com/gokoda/plug/nats v0.2.0 h1:JUK5zAvnlar7AREBsr8r9fBYZtcISDnRfW2kKtvjBho=
+github.com/gokoda/plug/nats v0.2.0/go.mod h1:iqsDyY/tSM4j7DlWr8txJNoVMQMTzSXSvip3yfVDHbQ=
 github.com/gokoda/plug/pg v0.1.1 h1:HnEfYfhCpUjNrR95qITK8KsJTqRUp9udreacT+6ZEV0=
 github.com/gokoda/plug/pg v0.1.1/go.mod h1:lY6Yy+faiDN0Ubnj1jn1k2U1PhHhvOxqo0ROc+sWud8=
 github.com/gokoda/plug/pulsar v0.3.0 h1:DMtxXBmN++33HFX8dhh/DUJjUzU8OSXIV8vescLUWek=
