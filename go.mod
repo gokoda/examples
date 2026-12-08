@@ -3,7 +3,7 @@ module github.com/gokoda/examples
 go 1.26.5
 
 require (
-	github.com/gokoda/core v0.4.0
+	github.com/gokoda/core v0.5.0
 	github.com/gokoda/ids v0.1.0
 	github.com/gokoda/plug/es v0.1.0
 	github.com/gokoda/plug/events v0.1.0
@@ -11,7 +11,7 @@ require (
 	github.com/gokoda/plug/grpc-server v0.1.0
 	github.com/gokoda/plug/http-client v0.1.0
 	github.com/gokoda/plug/http-server v0.1.0
-	github.com/gokoda/plug/pg v0.1.0
+	github.com/gokoda/plug/pg v0.1.1
 	github.com/gokoda/plug/pulsar v0.3.0
 	github.com/gokoda/plug/redis v0.1.0
 	github.com/gokoda/plug/telemetry v0.1.0
@@ -55,6 +55,7 @@ require (
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
+	github.com/gokoda/plug/nats v0.1.0 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/google/gofuzz v1.2.0 // indirect
@@ -84,6 +85,9 @@ require (
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
+	github.com/nats-io/nats.go v1.56.0 // indirect
+	github.com/nats-io/nkeys v0.4.16 // indirect
+	github.com/nats-io/nuid v1.0.1 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.33 // indirect

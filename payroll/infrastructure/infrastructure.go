@@ -11,11 +11,13 @@ import (
 	"github.com/gokoda/core/log"
 	"github.com/gokoda/core/schedule"
 	httpclient "github.com/gokoda/plug/http-client"
+	"github.com/gokoda/plug/nats"
 	"github.com/gokoda/plug/pg"
 	"github.com/gokoda/plug/pulsar"
 	"github.com/gokoda/plug/redis"
 	"github.com/gokoda/porm"
 
+	"github.com/gokoda/examples/internal/broker"
 	payrollapp "github.com/gokoda/examples/payroll/app"
 	"github.com/gokoda/examples/payroll/app/services"
 	"github.com/gokoda/examples/payroll/domain/employee"
@@ -28,8 +30,9 @@ import (
 // Modules are the integrations payroll needs: Postgres (POSTGRES_*) with
 // its repositories and the outbox relay, each aggregate stored through its
 // record in package records, whose tables porm creates and extends at
-// start-up (no SQL files), Redis (REDIS_*), Pulsar
-// (PULSAR_URL) for publishing the events api/eventapi declares, and the bank's API
+// start-up (no SQL files), Redis (REDIS_*), Pulsar (PULSAR_URL) or NATS
+// (NATS_URL, with BROKER=nats) for publishing the events api/eventapi
+// declares, and the bank's API
 // (BANK_HTTP_BASE_URL).
 func Modules() []gokoda.Module {
 	return []gokoda.Module{
@@ -41,7 +44,8 @@ func Modules() []gokoda.Module {
 			porm.AutoMigrate(),
 		),
 		redis.Module(),
-		pulsar.Module(pulsar.WithPublisher("")), // no default topic: eventapi routes every event
+		// No default topic: eventapi routes every event.
+		broker.Module(pulsar.Module(pulsar.WithPublisher("")), nats.Module(nats.WithPublisher(""))),
 		httpclient.Module("BANK", bank.New),
 	}
 }
