@@ -14,6 +14,7 @@ import (
 
 	payrollv1 "github.com/gokoda/examples/gen/payroll/v1"
 	"github.com/gokoda/examples/internal/broker"
+	"github.com/gokoda/examples/internal/registry"
 	"github.com/gokoda/examples/search/api/eventapi"
 	"github.com/gokoda/examples/search/api/webapi"
 	"github.com/gokoda/examples/search/app"
@@ -22,7 +23,8 @@ import (
 
 // Service assembles the search service: ES_*, PULSAR_URL (or NATS_URL with
 // BROKER=nats),
-// PAYROLL_GRPC_TARGET and HTTP_SERVER_ADDR configure it.
+// PAYROLL_GRPC_TARGET, HTTP_SERVER_ADDR and, to use a registry, DISCOVERY
+// configure it.
 func Service() *gokoda.Service {
 	return gokoda.New("search").
 		Bind(func(b *gokoda.Binder) {
@@ -31,6 +33,7 @@ func Service() *gokoda.Service {
 		Modules(
 			telemetry.Module(),
 			es.Module(),
+			registry.Module(), // DISCOVERY=etcd: register, and PAYROLL_GRPC_TARGET=discovery:///payroll works
 			grpcclient.Module("PAYROLL", payrollv1.NewPayrollServiceClient),
 			eventapi.Module(),
 			broker.Module(

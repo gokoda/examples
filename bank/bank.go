@@ -9,6 +9,7 @@ import (
 	"github.com/gokoda/plug/telemetry"
 
 	"github.com/gokoda/examples/bank/api/webapi"
+	"github.com/gokoda/examples/internal/registry"
 )
 
 // Service assembles the bank service.
@@ -16,6 +17,7 @@ func Service() *gokoda.Service {
 	return gokoda.New("bank").Modules(
 		telemetry.Module(),
 		redis.Module(),
+		registry.Module(),
 		httpserver.Module(httpserver.WithControllers(&webapi.Controller{})),
 	)
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/gokoda/porm"
 
 	"github.com/gokoda/examples/internal/broker"
+	"github.com/gokoda/examples/internal/registry"
 	payrollapp "github.com/gokoda/examples/payroll/app"
 	"github.com/gokoda/examples/payroll/app/services"
 	"github.com/gokoda/examples/payroll/domain/employee"
@@ -46,6 +47,7 @@ func Modules() []gokoda.Module {
 		redis.Module(),
 		// No default topic: eventapi routes every event.
 		broker.Module(pulsar.Module(pulsar.WithPublisher("")), nats.Module(nats.WithPublisher(""))),
+		registry.Module(), // DISCOVERY=etcd: register, and BANK_HTTP_BASE_URL=discovery://bank works
 		httpclient.Module("BANK", bank.New),
 	}
 }

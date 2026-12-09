@@ -2,6 +2,18 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## Unreleased
+
+### Added
+
+- Optional service discovery: `DISCOVERY=etcd` adds `plug/etcd` to every service ([`internal/registry`](internal/registry/registry.go)), so the gRPC and HTTP servers register themselves, and payroll calls the bank with `BANK_HTTP_BASE_URL=discovery://bank` and search calls payroll with `PAYROLL_GRPC_TARGET=discovery:///payroll`. By default nothing changes: services reach each other by DNS name.
+- `deploy/compose.etcd.yaml` runs the stack that way; it combines with the NATS override.
+- The end-to-end test runs a third time, on NATS with etcd discovery.
+
+### Changed
+
+- Requires core with `discovery`, plug/etcd, and the gRPC and HTTP server and client releases that use it.
+
 ## v0.5.1 (2026-12-08)
 
 ### Changed

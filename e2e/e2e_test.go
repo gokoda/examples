@@ -2,7 +2,8 @@
 
 // Package e2e runs the three services in-process against real Postgres,
 // Redis, Pulsar or NATS, and Elasticsearch and takes one pay run from
-// hiring to search, once on each broker.
+// hiring to search, once on each broker, and once more with the services
+// finding each other through etcd instead of by address.
 package e2e
 
 import (
@@ -61,8 +62,9 @@ var brokers = map[string]struct {
 	},
 }
 
-// startInfra starts the four containers in parallel.
-func startInfra(t *testing.T, brokerName string) (pg, rdb, broker, elastic string) {
+// startInfra starts the containers in parallel: four, and etcd when
+// withEtcd is set.
+func startInfra(t *testing.T, brokerName string, withEtcd bool) (pg, rdb, broker, elastic, etcd string) {
 	b := brokers[brokerName]
 	ctx := context.Background()
 	cs := []container{
@@ -84,6 +86,13 @@ func startInfra(t *testing.T, brokerName string) (pg, rdb, broker, elastic strin
 				"cluster.routing.allocation.disk.threshold_enabled": "false"},
 			WaitingFor: wait.ForHTTP("/_cluster/health?wait_for_status=yellow").WithPort("9200/tcp").WithStartupTimeout(3 * time.Minute),
 		}, "9200/tcp", "http://", &elastic},
+	}
+	if withEtcd {
+		cs = append(cs, container{testcontainers.ContainerRequest{
+			Image: "quay.io/coreos/etcd:v3.6.5", ExposedPorts: []string{"2379/tcp"},
+			Cmd:        []string{"etcd", "--listen-client-urls", "http://0.0.0.0:2379", "--advertise-client-urls", "http://0.0.0.0:2379"},
+			WaitingFor: wait.ForLog("ready to serve client requests").WithStartupTimeout(time.Minute),
+		}, "2379/tcp", "", &etcd})
 	}
 	var wg sync.WaitGroup
 	errs := make([]error, len(cs))
@@ -132,25 +141,34 @@ func build(t *testing.T, svc *gokoda.Service, env map[string]string) *gokoda.Ser
 	return svc
 }
 
-func TestPayRunFromHireToSearch(t *testing.T)       { payRunFromHireToSearch(t, "pulsar") }
-func TestPayRunFromHireToSearchOnNATS(t *testing.T) { payRunFromHireToSearch(t, "nats") }
+func TestPayRunFromHireToSearch(t *testing.T)       { payRunFromHireToSearch(t, "pulsar", false) }
+func TestPayRunFromHireToSearchOnNATS(t *testing.T) { payRunFromHireToSearch(t, "nats", false) }
 
-func payRunFromHireToSearch(t *testing.T, brokerName string) {
-	pg, rdb, broker, elastic := startInfra(t, brokerName)
+// TestPayRunFromHireToSearchWithDiscovery has the servers register in etcd
+// and search and payroll call payroll and the bank by service name.
+func TestPayRunFromHireToSearchWithDiscovery(t *testing.T) { payRunFromHireToSearch(t, "nats", true) }
+
+func payRunFromHireToSearch(t *testing.T, brokerName string, discovery bool) {
+	pg, rdb, broker, elastic, etcd := startInfra(t, brokerName, discovery)
 	brokerEnv := brokers[brokerName].env(broker)
 	t.Setenv("LOG_LEVEL", "warn")
 	bankAddr, payrollHTTP, payrollGRPC, searchHTTP := freeAddr(t), freeAddr(t), freeAddr(t), freeAddr(t)
+	bankURL, payrollTarget := "http://"+bankAddr, payrollGRPC
+	if discovery {
+		maps.Copy(brokerEnv, map[string]string{"DISCOVERY": "etcd", "ETCD_ENDPOINTS": etcd})
+		bankURL, payrollTarget = "discovery://bank", "discovery:///payroll"
+	}
 
 	services := []*gokoda.Service{
-		build(t, bank.Service(), map[string]string{"HTTP_SERVER_ADDR": bankAddr, "REDIS_ADDRS": rdb, "REDIS_KEY_PREFIX": "bank:"}),
+		build(t, bank.Service(), with(brokerEnv, map[string]string{"HTTP_SERVER_ADDR": bankAddr, "REDIS_ADDRS": rdb, "REDIS_KEY_PREFIX": "bank:"})),
 		build(t, payroll.Service(), with(brokerEnv, map[string]string{
 			"HTTP_SERVER_ADDR": payrollHTTP, "GRPC_SERVER_ADDR": payrollGRPC,
 			"POSTGRES_URL":     "postgres://payroll:payroll@" + pg + "/payroll?sslmode=disable",
-			"REDIS_KEY_PREFIX": "payroll:", "BANK_HTTP_BASE_URL": "http://" + bankAddr,
+			"REDIS_KEY_PREFIX": "payroll:", "BANK_HTTP_BASE_URL": bankURL,
 			"PAYROLL_TAX_PERCENT": "15", "PAYROLL_PAYOUT_EVERY": "500ms",
 		})),
 		build(t, search.Service(), with(brokerEnv, map[string]string{
-			"HTTP_SERVER_ADDR": searchHTTP, "ES_ADDRESSES": elastic, "ES_REQUEST_TIMEOUT": "60s", "PAYROLL_GRPC_TARGET": payrollGRPC,
+			"HTTP_SERVER_ADDR": searchHTTP, "ES_ADDRESSES": elastic, "ES_REQUEST_TIMEOUT": "60s", "PAYROLL_GRPC_TARGET": payrollTarget,
 		})),
 	}
 	ctx, cancel := context.WithCancel(context.Background())

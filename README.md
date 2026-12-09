@@ -35,6 +35,14 @@ docker compose -f deploy/compose.yaml -f deploy/compose.nats.yaml up --build
 
 Payroll and search read `BROKER` (`pulsar` by default, or `nats`) and set up [`plug/pulsar`](https://github.com/gokoda/plug/tree/main/pulsar) or [`plug/nats`](https://github.com/gokoda/plug/tree/main/nats) with the same options ([`internal/broker`](internal/broker/broker.go)). Nothing else in them changes: the same handlers, events catalog, outbox and topics. NATS with JetStream runs in about 50 MB of memory instead of Pulsar's 1 GB or more, so the override leaves Pulsar out.
 
+### Finding each other through etcd
+
+```sh
+docker compose -f deploy/compose.yaml -f deploy/compose.etcd.yaml up --build
+```
+
+With `DISCOVERY=etcd`, each service adds [`plug/etcd`](https://github.com/gokoda/plug/tree/main/etcd) ([`internal/registry`](internal/registry/registry.go)): its gRPC and HTTP servers register their container address under the service's name, and payroll and search call bank and payroll by name, with `BANK_HTTP_BASE_URL=discovery://bank` and `PAYROLL_GRPC_TARGET=discovery:///payroll`. Compose, Kubernetes and Railway already give every service a DNS name, so the default setup needs none of this. The override shows how discovery works for setups DNS doesn't cover, such as VMs. It combines with the NATS override.
+
 ## How a service is put together
 
 Each service follows the same layout, so its code is only domain, use cases and handlers:
@@ -115,12 +123,13 @@ event.Handle(m, func(ctx context.Context, e PayRunChanged) error { return h.Proj
 | `plug/redis` | cached pay runs, idempotent `POST /payruns`, idempotent bank transfers |
 | `plug/es` | search's payslips index and keyset-paged search |
 | `plug/telemetry` | traces and logs with trace IDs, exported to Jaeger |
+| `core/discovery`, `plug/etcd` | optional (`DISCOVERY=etcd`): the servers register in etcd, and payroll and search find bank and payroll by name |
 
 ## Tests
 
 ```sh
 go test ./...                     # no Docker: memdb, memredis and in-process servers
-go test -tags integration ./e2e   # all three services against real Postgres, Redis and Elasticsearch, once on Pulsar and once on NATS
+go test -tags integration ./e2e   # all three services against real Postgres, Redis and Elasticsearch: on Pulsar, on NATS, and on NATS with etcd discovery
 ```
 
 The unit tests run the use cases and APIs on the in-memory fakes and check that each service's wiring resolves. The end-to-end test starts the infrastructure with testcontainers, runs the three services in-process and takes a pay run from hire to search.
