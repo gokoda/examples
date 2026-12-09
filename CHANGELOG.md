@@ -2,6 +2,12 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## v0.7.0 (2026-12-09)
+
+### Changed
+
+- Requires core v0.7.0 and plug/http-server v0.3.0. The services now serve their OpenAPI document at `/openapi.yml` and `/openapi.json` and answer `/livez`; their controllers are unchanged, since `httpserver.Server` is still the engine's type.
+
 ## v0.6.0 (2026-12-09)
 
 ### Added
