@@ -2,6 +2,12 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
+## v0.7.1 (2026-12-09)
+
+### Changed
+
+- Requires core v0.7.1 and plug/http-server v0.3.1. Every log line a service writes while handling an HTTP request carries `request_id` (and `caller` when the caller sent `X-Caller`) once, including lines logged without the request's context.
+
 ## v0.7.0 (2026-12-09)
 
 ### Changed
