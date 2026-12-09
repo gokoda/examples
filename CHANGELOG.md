@@ -2,7 +2,7 @@
 
 Notable changes to the Gokoda example services. They are applications, not a library: versions mark which Gokoda releases they demonstrate.
 
-## Unreleased
+## v0.6.0 (2026-12-09)
 
 ### Added
 
@@ -12,7 +12,7 @@ Notable changes to the Gokoda example services. They are applications, not a lib
 
 ### Changed
 
-- Requires core with `discovery`, plug/etcd, and the gRPC and HTTP server and client releases that use it.
+- Requires core v0.6.0, plug/etcd v0.1.0, and plug/grpc-server, grpc-client, http-server and http-client v0.2.0.
 
 ## v0.5.1 (2026-12-08)
 
